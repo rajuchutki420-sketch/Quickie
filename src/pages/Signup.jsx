@@ -4,7 +4,7 @@ import axios from 'axios';
 import Navbar from '../components/Navbar';
 import RewardCard from '../components/RewardCard';
 
-const API = import.meta.env.VITE_API_URL;
+const API = import.meta.env.VITE_API_URL || '';
 
 function WavingLogo() {
   const [waving, setWaving] = useState(false);

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
-const API = import.meta.env.VITE_API_URL;
+const API = import.meta.env.VITE_API_URL || '';
 
 const DEMO_ITEMS = [
   { id: 1, name: 'Whole Milk (1 gal)',    price: 4.49, emoji: '🥛' },

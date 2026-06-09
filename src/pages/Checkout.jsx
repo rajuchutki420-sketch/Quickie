@@ -5,7 +5,7 @@ import Navbar from '../components/Navbar';
 import ProgressStepper from '../components/ProgressStepper';
 import OrderSummary from '../components/OrderSummary';
 
-const API = import.meta.env.VITE_API_URL;
+const API = import.meta.env.VITE_API_URL || '';
 
 const FIELDS = [
   { key: 'name',  label: 'Full Name',       type: 'text',  placeholder: 'John Smith',      required: true  },

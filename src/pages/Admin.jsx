@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 
-const API        = import.meta.env.VITE_API_URL;
+const API        = import.meta.env.VITE_API_URL || '';
 const ADMIN_KEY  = import.meta.env.VITE_ADMIN_KEY;
 
 export default function Admin() {

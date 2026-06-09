@@ -7,7 +7,7 @@ import SkeletonCard from '../components/SkeletonCard';
 import FloatingCart from '../components/FloatingCart';
 import EmptyState from '../components/EmptyState';
 
-const API = import.meta.env.VITE_API_URL;
+const API = import.meta.env.VITE_API_URL || '';
 
 const CATEGORY_ICONS = {
   'Dairy & Eggs':   '🥛',
