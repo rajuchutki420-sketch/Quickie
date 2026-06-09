@@ -12,7 +12,7 @@ module.exports = async (req, res) => {
   const cleanEmail = String(email).toLowerCase().trim();
   console.log(`🛒 [cart] ${cleanEmail || 'anonymous'} · ${items.length} items · $${total}`);
 
-  if (cleanEmail) sendCheckoutEmail(cleanEmail, items, total);
+  if (cleanEmail) await sendCheckoutEmail(cleanEmail, items, total);
 
   return res.json({ success: true });
 };
