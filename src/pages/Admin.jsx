@@ -1,0 +1,187 @@
+import { useState, useEffect } from 'react';
+import axios from 'axios';
+
+const API        = import.meta.env.VITE_API_URL;
+const ADMIN_KEY  = import.meta.env.VITE_ADMIN_KEY;
+
+export default function Admin() {
+  const [password, setPassword] = useState('');
+  const [authed, setAuthed]     = useState(false);
+  const [emails, setEmails]     = useState([]);
+  const [loading, setLoading]   = useState(false);
+  const [error, setError]       = useState('');
+
+  /* ── Login ── */
+  const login = (e) => {
+    e.preventDefault();
+    if (password === ADMIN_KEY) {
+      setAuthed(true);
+    } else {
+      setError('Wrong password.');
+    }
+  };
+
+  /* ── Fetch emails once authed ── */
+  useEffect(() => {
+    if (!authed) return;
+    setLoading(true);
+    axios
+      .get(`${API}/api/emails`, { headers: { 'x-admin-key': ADMIN_KEY } })
+      .then((res) => setEmails(res.data))
+      .catch(() => setError('Failed to load signups. Check backend + ADMIN_KEY.'))
+      .finally(() => setLoading(false));
+  }, [authed]);
+
+  /* ── Export CSV ── */
+  const exportCSV = () => {
+    const rows = [
+      ['#', 'Email', 'Points', 'Signed Up'],
+      ...emails.map((e, i) => [
+        i + 1,
+        e.email,
+        e.points ?? 50,
+        new Date(e.created_at).toLocaleString(),
+      ]),
+    ];
+    const csv  = rows.map((r) => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = `quickie-signups-${Date.now()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  /* ── Login gate ── */
+  if (!authed) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-6">
+        <div className="bg-white rounded-2xl shadow-sm p-8 w-full max-w-sm">
+          <div className="flex justify-center mb-4">
+            <img src="/logo.png" alt="Quickie" className="mix-blend-screen h-16 w-auto" />
+          </div>
+          <p className="text-gray-400 text-sm mb-6 text-center">Admin dashboard</p>
+
+          <form onSubmit={login} className="space-y-4">
+            <input
+              type="password"
+              placeholder="Admin password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoFocus
+              className="w-full border-2 border-gray-200 focus:border-orange-500 outline-none rounded-xl px-4 py-3 transition"
+            />
+
+            {error && (
+              <p className="text-red-500 text-sm">{error}</p>
+            )}
+
+            <button
+              type="submit"
+              className="w-full bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-black py-3 rounded-xl transition-all"
+            >
+              Login
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  /* ── Dashboard ── */
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-white border-b px-6 py-4">
+        <div className="max-w-4xl mx-auto flex items-center justify-between">
+          <div>
+            <h1 className="text-xl font-black text-gray-900">Quickie Admin</h1>
+            <p className="text-gray-400 text-sm">
+              {loading ? 'Loading…' : `${emails.length} total signup${emails.length !== 1 ? 's' : ''}`}
+            </p>
+          </div>
+          <button
+            onClick={exportCSV}
+            disabled={emails.length === 0}
+            className="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white font-bold text-sm px-4 py-2 rounded-xl transition"
+          >
+            Export CSV ↓
+          </button>
+        </div>
+      </header>
+
+      {/* Stats */}
+      <div className="max-w-4xl mx-auto px-6 py-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-6">
+          {[
+            { label: 'Total signups',    value: emails.length },
+            { label: 'Points committed', value: `${emails.length * 50}` },
+            { label: 'Launch ready',     value: emails.length >= 50 ? '✅ Yes' : `${emails.length}/50` },
+          ].map(({ label, value }) => (
+            <div key={label} className="bg-white rounded-2xl p-4 shadow-sm">
+              <p className="text-gray-400 text-xs uppercase tracking-wide mb-1">{label}</p>
+              <p className="text-2xl font-black text-gray-900">{value}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Error */}
+        {error && (
+          <div className="bg-red-50 text-red-600 rounded-xl p-4 text-sm mb-6">
+            {error}
+          </div>
+        )}
+
+        {/* Table */}
+        {loading ? (
+          <div className="text-center py-16 text-gray-400">Loading signups…</div>
+        ) : (
+          <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-gray-50 border-b">
+                  <th className="text-left px-4 py-3 text-gray-500 font-semibold">#</th>
+                  <th className="text-left px-4 py-3 text-gray-500 font-semibold">Email</th>
+                  <th className="text-left px-4 py-3 text-gray-500 font-semibold hidden sm:table-cell">
+                    Signed up
+                  </th>
+                  <th className="text-left px-4 py-3 text-gray-500 font-semibold">Points</th>
+                </tr>
+              </thead>
+              <tbody>
+                {emails.map((e, i) => (
+                  <tr
+                    key={e.id}
+                    className="border-b last:border-0 hover:bg-gray-50 transition"
+                  >
+                    <td className="px-4 py-3 text-gray-300 font-mono">{i + 1}</td>
+                    <td className="px-4 py-3 font-medium text-gray-900">{e.email}</td>
+                    <td className="px-4 py-3 text-gray-400 hidden sm:table-cell">
+                      {new Date(e.created_at).toLocaleString()}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className="bg-orange-100 text-orange-600 font-bold text-xs px-2.5 py-1 rounded-full">
+                        {e.points ?? 50} pts
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+                {emails.length === 0 && (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="px-4 py-12 text-center text-gray-300"
+                    >
+                      No signups yet. Share your link!
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
