@@ -2,13 +2,15 @@ const { createClient } = require('@supabase/supabase-js');
 
 let supabase = null;
 
-try {
-  supabase = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_KEY
-  );
-} catch {
-  console.warn('⚠️  Supabase not configured — /api/emails and /api/cart are disabled until you add credentials to .env');
+const url = process.env.SUPABASE_URL;
+const key = process.env.SUPABASE_KEY;
+
+if (url && key && url.startsWith('https://')) {
+  try {
+    supabase = createClient(url, key);
+  } catch {
+    console.warn('⚠️  Supabase not configured — falling back to local-only mode');
+  }
 }
 
 module.exports = supabase;
