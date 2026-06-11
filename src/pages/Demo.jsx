@@ -4,16 +4,7 @@ import axios from 'axios';
 
 const API = import.meta.env.VITE_API_URL || '';
 
-const DEMO_ITEMS = [
-  { id: 1, name: 'Whole Milk (1 gal)',    price: 4.49, emoji: '🥛' },
-  { id: 2, name: 'Sourdough Bread',       price: 5.99, emoji: '🍞' },
-  { id: 3, name: 'Free Range Eggs (12)',  price: 6.29, emoji: '🥚' },
-  { id: 4, name: 'Sparkling Water (6pk)', price: 7.49, emoji: '💧' },
-  { id: 5, name: 'Dark Chocolate Bar',    price: 3.99, emoji: '🍫' },
-  { id: 6, name: 'Baby Spinach (5oz)',    price: 4.79, emoji: '🥬' },
-  { id: 7, name: 'Greek Yogurt',          price: 5.49, emoji: '🍶' },
-  { id: 8, name: 'Fresh Orange Juice',    price: 5.29, emoji: '🍊' },
-];
+const DEMO_IDS = ['f7','f1','f6','v18','v4','d1','d4','bv1'];
 
 const DELIVERY_STAGES = [
   { icon: '📋', label: 'Order placed'       },
@@ -34,6 +25,15 @@ export default function Demo() {
   const [badgeKey, setBadgeKey] = useState(0);
   const [deliveryIdx, setDeliveryIdx] = useState(0);
   const [deliveryPct, setDeliveryPct] = useState(0);
+  const [demoItems, setDemoItems] = useState([]);
+
+  useEffect(() => {
+    axios.get(`${API}/api/inventory`).then((res) => {
+      const all = res.data;
+      const picked = DEMO_IDS.map((id) => all.find((p) => p.id === id)).filter(Boolean);
+      setDemoItems(picked.length >= 4 ? picked : all.slice(0, 8));
+    }).catch(() => {});
+  }, []);
 
   const cartCount = cart.reduce((s, i) => s + i.qty, 0);
   const subtotal  = cart.reduce((s, i) => s + i.price * i.qty, 0);
@@ -48,6 +48,7 @@ export default function Demo() {
     const ghost = {
       id:    `${item.id}-${Date.now()}`,
       emoji: item.emoji,
+      image: item.image,
       x:     startX,
       y:     startY,
       dx:    targetX - startX,
@@ -116,7 +117,7 @@ export default function Demo() {
       {ghosts.map((g) => (
         <div
           key={g.id}
-          className="fixed z-[100] text-3xl pointer-events-none"
+          className="fixed z-[100] w-10 h-10 pointer-events-none"
           style={{
             left: g.x,
             top:  g.y,
@@ -126,7 +127,10 @@ export default function Demo() {
             animation: 'flyCart 0.65s cubic-bezier(0.32, 0.72, 0, 1) forwards',
           }}
         >
-          {g.emoji}
+          {g.image
+            ? <img src={g.image} alt="" className="w-full h-full object-contain bg-white rounded-xl p-1" />
+            : <span className="text-3xl">{g.emoji}</span>
+          }
         </div>
       ))}
 
@@ -159,26 +163,41 @@ export default function Demo() {
       <div className="flex-1 max-w-2xl mx-auto w-full px-5 py-8">
         <p className="text-gray-500 text-sm mb-6 text-center">Tap items to add them to your cart</p>
 
+        {demoItems.length === 0 && (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="bg-white/5 border border-white/8 rounded-2xl h-36 animate-pulse" />
+            ))}
+          </div>
+        )}
+
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {DEMO_ITEMS.map((item) => {
-            const inCart  = cart.find((c) => c.id === item.id);
+          {demoItems.map((item) => {
+            const inCart = cart.find((c) => c.id === item.id);
             return (
               <button
                 key={item.id}
                 onClick={(e) => handleTapItem(item, e)}
-                className={`relative bg-white/5 border rounded-2xl p-4 text-center transition-all duration-200 active:scale-95 ${
+                className={`relative border rounded-2xl overflow-hidden text-center transition-all duration-200 active:scale-95 ${
                   inCart
-                    ? 'border-pink-500/60 bg-pink-500/10 shadow-lg shadow-pink-500/10'
-                    : 'border-white/8 hover:border-white/20 hover:bg-white/8'
+                    ? 'border-pink-500/60 shadow-lg shadow-pink-500/10'
+                    : 'border-white/8 hover:border-white/20'
                 }`}
               >
-                <p className="text-3xl mb-2">{item.emoji}</p>
-                <p className="text-white text-xs font-bold leading-snug mb-1">{item.name}</p>
-                <p className="text-pink-400 font-black text-sm">${item.price.toFixed(2)}</p>
+                <div className="bg-white h-28 w-full flex items-center justify-center">
+                  {item.image
+                    ? <img src={item.image} alt={item.name} className="h-full w-full object-contain p-2" />
+                    : <span className="text-4xl">{item.emoji}</span>
+                  }
+                </div>
+                <div className={`px-2 py-2 ${inCart ? 'bg-pink-500/10' : 'bg-white/5'}`}>
+                  <p className="text-white text-[11px] font-bold leading-snug mb-0.5 line-clamp-1">{item.name}</p>
+                  <p className="text-pink-400 font-black text-sm">${Number(item.price).toFixed(2)}</p>
+                </div>
                 {inCart && (
                   <div
                     key={`badge-${item.id}-${inCart.qty}`}
-                    className="absolute -top-2 -right-2 w-6 h-6 bg-pink-500 rounded-full flex items-center justify-center text-white text-xs font-black shadow-lg animate-badge-pop"
+                    className="absolute top-1.5 right-1.5 w-6 h-6 bg-pink-500 rounded-full flex items-center justify-center text-white text-xs font-black shadow-lg animate-badge-pop"
                   >
                     {inCart.qty}
                   </div>
@@ -188,7 +207,7 @@ export default function Demo() {
           })}
         </div>
 
-        {cartCount === 0 && (
+        {cartCount === 0 && demoItems.length > 0 && (
           <p className="text-center text-gray-600 text-xs mt-8">Add at least one item to continue</p>
         )}
       </div>

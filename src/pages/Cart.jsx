@@ -10,13 +10,27 @@ const CATEGORY_ICONS = {
   Snacks: '🍫', Essentials: '🛒', Meat: '🥩', Produce: '🥦',
 };
 
+function ProductThumb({ item, size = 'w-14 h-14' }) {
+  const [failed, setFailed] = useState(false);
+  if (item.image && !failed) {
+    return (
+      <div className={`${size} bg-white rounded-2xl shrink-0 overflow-hidden border border-white/10`}>
+        <img src={item.image} alt={item.name} className="w-full h-full object-contain p-1.5" onError={() => setFailed(true)} />
+      </div>
+    );
+  }
+  return (
+    <div className={`${size} bg-gradient-to-br from-pink-500/15 to-purple-500/10 rounded-2xl flex items-center justify-center text-2xl shrink-0 border border-white/5`}>
+      {item.emoji || CATEGORY_ICONS[item.category] || '🛍️'}
+    </div>
+  );
+}
+
 function CartItemCard({ item, onIncrement, onDecrement, onRemove }) {
   return (
     <div className="bg-white/5 border border-white/10 rounded-3xl p-5">
       <div className="flex items-center gap-4">
-        <div className="w-14 h-14 bg-gradient-to-br from-pink-500/15 to-purple-500/10 rounded-2xl flex items-center justify-center text-2xl shrink-0 border border-white/5">
-          {CATEGORY_ICONS[item.category] || '🛍️'}
-        </div>
+        <ProductThumb item={item} />
         <div className="flex-1 min-w-0">
           <p className="font-bold text-white text-sm leading-snug line-clamp-2">{item.name}</p>
           <p className="text-pink-400 font-black text-base mt-0.5">${Number(item.price).toFixed(2)}</p>
@@ -61,9 +75,7 @@ function CartItemRow({ item, onIncrement, onDecrement, onRemove }) {
   return (
     <div className="grid grid-cols-12 gap-4 py-5 items-center border-b border-white/5 last:border-0">
       <div className="col-span-5 flex items-center gap-3">
-        <div className="w-14 h-14 bg-gradient-to-br from-pink-500/15 to-purple-500/10 rounded-2xl flex items-center justify-center text-2xl shrink-0 border border-white/5">
-          {CATEGORY_ICONS[item.category] || '🛍️'}
-        </div>
+        <ProductThumb item={item} />
         <div>
           <p className="font-semibold text-white text-sm leading-snug line-clamp-2">{item.name}</p>
           <button
