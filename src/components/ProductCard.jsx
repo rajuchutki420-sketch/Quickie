@@ -7,12 +7,12 @@ export default function ProductCard({ product, qty, onAdd, onRemove }) {
     <div className="rounded-3xl bg-white/5 border border-white/8 hover:border-pink-500/40 hover:bg-white/8 hover:-translate-y-1 transition-all duration-300 overflow-hidden group relative flex flex-col">
 
       {/* Product image */}
-      <div className="relative h-44 overflow-hidden bg-white/5 shrink-0">
+      <div className="relative h-44 overflow-hidden bg-white shrink-0">
         {product.image && !imgFailed ? (
           <img
             src={product.image}
             alt={product.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            className="w-full h-full object-contain p-3 group-hover:scale-105 transition-transform duration-500"
             onError={() => setImgFailed(true)}
           />
         ) : (
