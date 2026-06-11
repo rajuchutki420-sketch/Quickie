@@ -36,10 +36,16 @@ export default function Store() {
   }, []);
 
   useEffect(() => {
+    // Clear cart if it was built from the old placeholder inventory (numeric IDs)
     try {
       const stored = localStorage.getItem('quickie_cart');
       if (stored) {
         const arr = JSON.parse(stored);
+        const hasOldIds = arr.some((i) => typeof i.id === 'number');
+        if (hasOldIds) {
+          localStorage.removeItem('quickie_cart');
+          return;
+        }
         const map = {};
         arr.forEach((item) => { map[item.id] = item; });
         setCart(map);
