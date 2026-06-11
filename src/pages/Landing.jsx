@@ -205,6 +205,16 @@ export default function Landing() {
           {/* Single CTA */}
           <GlowCTA label="Get Early Access →" onClick={() => navigate('/signup')} large />
 
+          {/* Secondary store link */}
+          <div className="mt-4">
+            <button
+              onClick={() => navigate('/store')}
+              className="text-gray-400 hover:text-white text-sm underline underline-offset-4 transition-colors"
+            >
+              Browse our products first →
+            </button>
+          </div>
+
           {/* Trust row */}
           <div className="flex justify-center gap-6 mt-6">
             {['No spam', 'No password', '30 seconds'].map((t) => (
