@@ -65,7 +65,7 @@ export default function Confirmation() {
   return (
     <div className="min-h-screen bg-[#0B1020] text-white font-sans">
       <Confetti />
-      <Navbar>
+      <Navbar hideCta>
         <ProgressStepper current={4} />
       </Navbar>
 
