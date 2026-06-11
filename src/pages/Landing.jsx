@@ -158,7 +158,7 @@ export default function Landing() {
           </span>
 
           {/* Headline */}
-          <h1 className="text-5xl sm:text-6xl md:text-7xl font-black uppercase tracking-tighter leading-[0.85] mb-6">
+          <h1 className="text-4xl sm:text-5xl md:text-7xl font-black uppercase tracking-tighter leading-[0.85] mb-6">
             Your apartment's<br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-purple-400">
               private grocery
@@ -173,7 +173,7 @@ export default function Landing() {
           </p>
 
           {/* Floating stat cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-lg mx-auto my-10">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 max-w-lg mx-auto my-8 sm:my-10">
             {FLOAT_CARDS.map(({ emoji, stat, sub, cls }) => (
               <div
                 key={stat}
@@ -246,12 +246,16 @@ export default function Landing() {
           </p>
 
           {/* Animated counters */}
-          <div className="inline-flex items-center gap-6 bg-white/3 border border-white/8 rounded-3xl px-10 py-8 mb-8">
-            <CounterStat target={127} label="Residents"  color="text-white"    />
-            <div className="w-px h-16 bg-white/10" />
-            <CounterStat target={1}   label="Building"   color="text-pink-400" />
-            <div className="w-px h-16 bg-white/10" />
-            <CounterStat target={0}   label="Markups"    color="text-purple-400" prefix="$" />
+          <div className="grid grid-cols-3 gap-0 bg-white/3 border border-white/8 rounded-3xl overflow-hidden mb-8 mx-auto max-w-xs sm:max-w-sm">
+            <div className="px-4 py-6 sm:px-8 sm:py-8 border-r border-white/8">
+              <CounterStat target={127} label="Residents"  color="text-white"    />
+            </div>
+            <div className="px-4 py-6 sm:px-8 sm:py-8 border-r border-white/8">
+              <CounterStat target={1}   label="Building"   color="text-pink-400" />
+            </div>
+            <div className="px-4 py-6 sm:px-8 sm:py-8">
+              <CounterStat target={0}   label="Markups"    color="text-purple-400" prefix="$" />
+            </div>
           </div>
 
           {/* Progress bar */}
@@ -291,10 +295,10 @@ function CounterStat({ target, label, color, prefix = '' }) {
   const val = useCount(target, 1800);
   return (
     <div className="text-center">
-      <p className={`text-6xl font-black leading-none tabular-nums ${color}`}>
+      <p className={`text-3xl sm:text-5xl font-black leading-none tabular-nums ${color}`}>
         {prefix}{val}
       </p>
-      <p className="text-gray-500 text-xs mt-2 uppercase tracking-wider">{label}</p>
+      <p className="text-gray-500 text-[10px] sm:text-xs mt-1.5 uppercase tracking-wider">{label}</p>
     </div>
   );
 }

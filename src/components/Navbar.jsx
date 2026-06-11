@@ -61,9 +61,10 @@ export default function Navbar({ cartCount = 0, hideCta = false, children }) {
           {!hideCta && (
             <button
               onClick={() => navigate('/signup')}
-              className="bg-pink-500 hover:bg-pink-600 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition active:scale-95"
+              className="bg-pink-500 hover:bg-pink-600 text-white text-sm font-bold px-3 sm:px-5 py-2.5 rounded-xl transition active:scale-95"
             >
-              Get Early Access
+              <span className="hidden sm:inline">Get Early Access</span>
+              <span className="sm:hidden">Join →</span>
             </button>
           )}
         </div>
