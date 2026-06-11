@@ -1,26 +1,38 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import Landing      from './pages/Landing';
-import Signup       from './pages/Signup';
-import Demo         from './pages/Demo';
-import Store        from './pages/Store';
-import Cart         from './pages/Cart';
-import Checkout     from './pages/Checkout';
-import Confirmation from './pages/Confirmation';
-import Admin        from './pages/Admin';
+
+const Landing      = lazy(() => import('./pages/Landing'));
+const Signup       = lazy(() => import('./pages/Signup'));
+const Demo         = lazy(() => import('./pages/Demo'));
+const Store        = lazy(() => import('./pages/Store'));
+const Cart         = lazy(() => import('./pages/Cart'));
+const Checkout     = lazy(() => import('./pages/Checkout'));
+const Confirmation = lazy(() => import('./pages/Confirmation'));
+const Admin        = lazy(() => import('./pages/Admin'));
+
+function PageLoader() {
+  return (
+    <div style={{ minHeight: '100dvh', background: '#0B1020', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <span style={{ fontSize: 48, animation: 'splash-pulse 1s ease-in-out infinite' }}>⚡</span>
+    </div>
+  );
+}
 
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/"             element={<Landing />} />
-        <Route path="/signup"       element={<Signup />} />
-        <Route path="/demo"         element={<Demo />} />
-        <Route path="/store"        element={<Store />} />
-        <Route path="/cart"         element={<Cart />} />
-        <Route path="/checkout"     element={<Checkout />} />
-        <Route path="/confirmation" element={<Confirmation />} />
-        <Route path="/admin"        element={<Admin />} />
-      </Routes>
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          <Route path="/"             element={<Landing />} />
+          <Route path="/signup"       element={<Signup />} />
+          <Route path="/demo"         element={<Demo />} />
+          <Route path="/store"        element={<Store />} />
+          <Route path="/cart"         element={<Cart />} />
+          <Route path="/checkout"     element={<Checkout />} />
+          <Route path="/confirmation" element={<Confirmation />} />
+          <Route path="/admin"        element={<Admin />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }
