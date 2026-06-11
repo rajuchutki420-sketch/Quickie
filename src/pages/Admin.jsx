@@ -38,7 +38,7 @@ export default function Admin() {
     axios
       .get(`${API}/api/emails`, { headers: { 'x-admin-key': ADMIN_KEY } })
       .then((res) => {
-        const data = res.data;
+        const data = Array.isArray(res.data) ? res.data : [];
         const incoming = new Set(data.map((e) => e.id));
         const fresh = new Set([...incoming].filter((id) => !prevIds.current.has(id)));
         if (fresh.size > 0) {
@@ -47,9 +47,16 @@ export default function Admin() {
         }
         prevIds.current = incoming;
         setEmails(data);
+        setError('');
         setLastPoll(new Date());
       })
-      .catch(() => setError('Failed to load signups.'))
+      .catch((err) => {
+        const status = err.response?.status;
+        const msg = err.response?.data?.error;
+        if (status === 401) setError('Wrong admin key — check VITE_ADMIN_KEY matches ADMIN_KEY in Vercel.');
+        else if (status === 500) setError(msg || 'Server error — check Supabase env vars in Vercel.');
+        else setError(`Failed to load signups (${status || 'network error'}).`);
+      })
       .finally(() => { if (isFirst) setLoading(false); });
   };
 
@@ -134,13 +141,22 @@ export default function Admin() {
             </div>
             <p className="text-gray-400 text-sm">{statusLine(loading, emails.length, lastPoll)}</p>
           </div>
-          <button
-            onClick={exportCSV}
-            disabled={emails.length === 0}
-            className="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white font-bold text-sm px-4 py-2 rounded-xl transition"
-          >
-            Export CSV ↓
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => fetchEmails(false)}
+              className="text-gray-400 hover:text-gray-700 text-sm px-3 py-2 rounded-xl border border-gray-200 hover:border-gray-300 transition"
+              title="Refresh now"
+            >
+              ↻
+            </button>
+            <button
+              onClick={exportCSV}
+              disabled={emails.length === 0}
+              className="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white font-bold text-sm px-4 py-2 rounded-xl transition"
+            >
+              Export CSV ↓
+            </button>
+          </div>
         </div>
       </header>
 
