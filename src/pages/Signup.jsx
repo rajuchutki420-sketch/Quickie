@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import Navbar from '../components/Navbar';
 import RewardCard from '../components/RewardCard';
 
-const API = import.meta.env.VITE_API_URL || '';
+const API   = import.meta.env.VITE_API_URL || '';
+const BOOST = 3;
 
 function WavingLogo() {
   const [waving, setWaving] = useState(false);
@@ -56,7 +57,14 @@ export default function Signup() {
   const [loading, setLoading]       = useState(false);
   const [loadingMsg, setLoadingMsg] = useState('Verifying email…');
   const [error, setError]           = useState('');
+  const [residentCount, setResidentCount] = useState(BOOST);
   const navigate                    = useNavigate();
+
+  useEffect(() => {
+    axios.get(`${API}/api/count`)
+      .then((res) => setResidentCount((res.data.count || 0) + BOOST))
+      .catch(() => {});
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -91,14 +99,14 @@ export default function Signup() {
       <div className="fixed top-0 right-0 w-[500px] h-[500px] bg-pink-600/8 rounded-full blur-[120px] pointer-events-none -translate-y-1/4 translate-x-1/4" />
       <div className="fixed bottom-0 left-0 w-[400px] h-[400px] bg-purple-700/8 rounded-full blur-[100px] pointer-events-none" />
 
-      <main className="flex-1 flex items-center justify-center px-6 py-16 relative z-10">
-        <div className="max-w-5xl w-full grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-10 sm:py-16 relative z-10">
+        <div className="max-w-5xl w-full grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center">
 
-          {/* ── Left: info ── */}
-          <div>
+          {/* ── Left: info — shows BELOW form on mobile ── */}
+          <div className="order-2 md:order-1">
             <WavingLogo />
             <p className="text-pink-400 text-xs font-bold uppercase tracking-[0.3em] mt-6 mb-4">You're early</p>
-            <h1 className="text-5xl sm:text-6xl font-black text-white uppercase tracking-tighter leading-[0.88] mb-7">
+            <h1 className="text-4xl sm:text-5xl font-black text-white uppercase tracking-tighter leading-[0.88] mb-7">
               Get first{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-purple-400">
                 access.
@@ -122,8 +130,8 @@ export default function Signup() {
             <RewardCard />
           </div>
 
-          {/* ── Right: form ── */}
-          <div className="bg-white/5 border border-white/10 rounded-3xl p-8 sm:p-10 backdrop-blur-sm">
+          {/* ── Right: form — shows FIRST on mobile ── */}
+          <div className="order-1 md:order-2 bg-white/5 border border-white/10 rounded-3xl p-6 sm:p-10 backdrop-blur-sm">
             <h2 className="text-2xl font-black text-white tracking-tight mb-7">Reserve Your Spot</h2>
 
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -168,7 +176,7 @@ export default function Signup() {
             </form>
 
             <div className="mt-6 pt-5 border-t border-white/8 space-y-3">
-              <p className="text-gray-500 text-sm text-center">👥 127 residents already joined</p>
+              <p className="text-gray-500 text-sm text-center">👥 {residentCount} residents already joined</p>
               <div className="flex justify-center gap-5">
                 {['No password', 'No spam', '30 seconds'].map((t) => (
                   <div key={t} className="flex items-center gap-1 text-gray-500 text-xs">

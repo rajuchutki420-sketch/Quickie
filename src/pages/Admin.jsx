@@ -1,15 +1,26 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 
 const API        = import.meta.env.VITE_API_URL || '';
 const ADMIN_KEY  = import.meta.env.VITE_ADMIN_KEY;
+const POLL_MS    = 10000;
+
+function statusLine(loading, count, lastPoll) {
+  if (loading) return 'Loading…';
+  const plural = count === 1 ? 'signup' : 'signups';
+  const time = lastPoll ? ' · updated ' + lastPoll.toLocaleTimeString() : '';
+  return `${count} ${plural}${time}`;
+}
 
 export default function Admin() {
-  const [password, setPassword] = useState('');
-  const [authed, setAuthed]     = useState(false);
-  const [emails, setEmails]     = useState([]);
-  const [loading, setLoading]   = useState(false);
-  const [error, setError]       = useState('');
+  const [password, setPassword]   = useState('');
+  const [authed, setAuthed]       = useState(false);
+  const [emails, setEmails]       = useState([]);
+  const [loading, setLoading]     = useState(false);
+  const [error, setError]         = useState('');
+  const [newIds, setNewIds]       = useState(new Set());
+  const [lastPoll, setLastPoll]   = useState(null);
+  const prevIds                   = useRef(new Set());
 
   /* ── Login ── */
   const login = (e) => {
@@ -21,15 +32,33 @@ export default function Admin() {
     }
   };
 
-  /* ── Fetch emails once authed ── */
-  useEffect(() => {
-    if (!authed) return;
-    setLoading(true);
+  /* ── Fetch emails ── */
+  const fetchEmails = (isFirst = false) => {
+    if (isFirst) setLoading(true);
     axios
       .get(`${API}/api/emails`, { headers: { 'x-admin-key': ADMIN_KEY } })
-      .then((res) => setEmails(res.data))
-      .catch(() => setError('Failed to load signups. Check backend + ADMIN_KEY.'))
-      .finally(() => setLoading(false));
+      .then((res) => {
+        const data = res.data;
+        const incoming = new Set(data.map((e) => e.id));
+        const fresh = new Set([...incoming].filter((id) => !prevIds.current.has(id)));
+        if (fresh.size > 0) {
+          setNewIds(fresh);
+          setTimeout(() => setNewIds(new Set()), 4000);
+        }
+        prevIds.current = incoming;
+        setEmails(data);
+        setLastPoll(new Date());
+      })
+      .catch(() => setError('Failed to load signups.'))
+      .finally(() => { if (isFirst) setLoading(false); });
+  };
+
+  /* ── Poll on auth + interval ── */
+  useEffect(() => {
+    if (!authed) return;
+    fetchEmails(true);
+    const id = setInterval(() => fetchEmails(false), POLL_MS);
+    return () => clearInterval(id);
   }, [authed]);
 
   /* ── Export CSV ── */
@@ -96,10 +125,14 @@ export default function Admin() {
       <header className="bg-white border-b px-6 py-4">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-black text-gray-900">Quickie Admin</h1>
-            <p className="text-gray-400 text-sm">
-              {loading ? 'Loading…' : `${emails.length} total signup${emails.length !== 1 ? 's' : ''}`}
-            </p>
+            <div className="flex items-center gap-2">
+              <h1 className="text-xl font-black text-gray-900">Quickie Admin</h1>
+              <span className="flex items-center gap-1 bg-green-50 text-green-600 text-[10px] font-bold px-2 py-0.5 rounded-full border border-green-200">
+                <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse inline-block"></span>
+                <span>LIVE</span>
+              </span>
+            </div>
+            <p className="text-gray-400 text-sm">{statusLine(loading, emails.length, lastPoll)}</p>
           </div>
           <button
             onClick={exportCSV}
@@ -153,7 +186,7 @@ export default function Admin() {
                 {emails.map((e, i) => (
                   <tr
                     key={e.id}
-                    className="border-b last:border-0 hover:bg-gray-50 transition"
+                    className={`border-b last:border-0 transition ${newIds.has(e.id) ? 'bg-green-50' : 'hover:bg-gray-50'}`}
                   >
                     <td className="px-4 py-3 text-gray-300 font-mono">{i + 1}</td>
                     <td className="px-4 py-3 font-medium text-gray-900">{e.email}</td>

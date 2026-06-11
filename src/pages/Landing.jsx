@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
+
+const API = import.meta.env.VITE_API_URL || '';
+const BOOST = 3;
 
 /* ── data ─────────────────────────────────────────────────── */
 
@@ -59,7 +63,7 @@ function GlowCTA({ label, onClick, large }) {
   );
 }
 
-function WaitlistBar({ current = 127, goal = 250 }) {
+function WaitlistBar({ current = 0, goal = 250 }) {
   const animated = useCount(current, 1800);
   const pct = Math.round((animated / goal) * 100);
   return (
@@ -109,6 +113,13 @@ function LogoHero() {
 
 export default function Landing() {
   const navigate = useNavigate();
+  const [signupCount, setSignupCount] = useState(0);
+
+  useEffect(() => {
+    axios.get(`${API}/api/count`)
+      .then((res) => setSignupCount((res.data.count || 0) + BOOST))
+      .catch(() => setSignupCount(BOOST));
+  }, []);
 
   return (
     <div className="bg-[#0B1020] text-white font-sans overflow-x-hidden">
@@ -188,7 +199,7 @@ export default function Landing() {
 
           {/* Waitlist progress */}
           <div className="mb-8">
-            <WaitlistBar />
+            <WaitlistBar current={signupCount} />
           </div>
 
           {/* Single CTA */}
@@ -248,7 +259,7 @@ export default function Landing() {
           {/* Animated counters */}
           <div className="grid grid-cols-3 gap-0 bg-white/3 border border-white/8 rounded-3xl overflow-hidden mb-8 mx-auto max-w-xs sm:max-w-sm">
             <div className="px-4 py-6 sm:px-8 sm:py-8 border-r border-white/8">
-              <CounterStat target={127} label="Residents"  color="text-white"    />
+              <CounterStat target={signupCount} label="Residents"  color="text-white"    />
             </div>
             <div className="px-4 py-6 sm:px-8 sm:py-8 border-r border-white/8">
               <CounterStat target={1}   label="Building"   color="text-pink-400" />
@@ -260,30 +271,22 @@ export default function Landing() {
 
           {/* Progress bar */}
           <div className="mb-10">
-            <WaitlistBar />
+            <WaitlistBar current={signupCount} />
           </div>
 
-          <p className="text-gray-400 text-base leading-relaxed mb-10 max-w-sm mx-auto">
+          <p className="text-gray-400 text-base leading-relaxed max-w-sm mx-auto">
             We're testing real demand before going live — your signup tells us you want this.
           </p>
-
-          <GlowCTA label="Save My Spot →" onClick={() => navigate('/signup')} />
         </div>
       </section>
 
       {/* ══════════════════════════════════════ FOOTER */}
       <footer className="border-t border-white/5 px-6 py-10">
-        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-4">
           <img src="/logo.png" alt="Quickie" className="mix-blend-screen h-10 w-auto opacity-60" />
           <p className="text-gray-600 text-xs text-center">
             © {new Date().getFullYear()} Quickie · Boston, MA · Launching first at Dexter Park.
           </p>
-          <button
-            onClick={() => navigate('/signup')}
-            className="text-pink-500 hover:text-pink-400 text-sm font-bold transition underline underline-offset-4"
-          >
-            Get Early Access →
-          </button>
         </div>
       </footer>
 
