@@ -1,4 +1,3 @@
-const dns        = require('dns').promises;
 const getSupabase = require('./_lib/supabase');
 
 const DISPOSABLE = new Set([
@@ -15,59 +14,74 @@ function isValidSyntax(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
 }
 
-async function isDomainDeliverable(email) {
+function isDisposable(email) {
   const domain = email.split('@')[1]?.toLowerCase();
-  if (!domain || DISPOSABLE.has(domain)) return false;
-  try {
-    const records = await Promise.race([
-      dns.resolveMx(domain),
-      new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error('timeout'), { code: 'TIMEOUT' })), 5000)),
-    ]);
-    return Array.isArray(records) && records.length > 0;
-  } catch (err) {
-    if (err.code === 'ENOTFOUND' || err.code === 'ENODATA' || err.code === 'ESERVFAIL') return false;
-    return true;
-  }
+  return !domain || DISPOSABLE.has(domain);
+}
+
+async function parseBody(req) {
+  if (req.body && typeof req.body === 'object') return req.body;
+  return new Promise((resolve) => {
+    let raw = '';
+    req.on('data', (chunk) => { raw += chunk; });
+    req.on('end', () => {
+      try { resolve(JSON.parse(raw)); } catch { resolve({}); }
+    });
+    req.on('error', () => resolve({}));
+  });
 }
 
 module.exports = async (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,x-admin-key');
+
+  if (req.method === 'OPTIONS') return res.status(200).end();
+
   /* ── GET /api/emails (admin) ── */
   if (req.method === 'GET') {
     if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) {
       return res.status(401).json({ error: 'Unauthorized.' });
     }
     const supabase = getSupabase();
-    if (!supabase) return res.status(500).json({ error: 'Database not configured.' });
+    if (!supabase) return res.status(500).json({ error: 'Database not configured — check SUPABASE_URL and SUPABASE_ANON_KEY in Vercel env vars.' });
 
     const { data, error } = await supabase
       .from('emails')
       .select('id, email, points, created_at')
       .order('created_at', { ascending: false });
-    if (error) return res.status(500).json({ error: 'Failed to fetch emails.' });
-    return res.json(data);
+
+    if (error) {
+      console.error('[emails GET supabase]', error.message, error.code);
+      return res.status(500).json({ error: `Supabase error: ${error.message}` });
+    }
+    return res.json(data ?? []);
   }
 
   /* ── POST /api/emails (signup) ── */
   if (req.method === 'POST') {
-    const email = String(req.body?.email || '').toLowerCase().trim();
+    const body  = await parseBody(req);
+    const email = String(body.email || '').toLowerCase().trim();
 
     if (!email || !isValidSyntax(email)) {
       return res.status(400).json({ error: 'Please enter a valid email address.' });
     }
 
-    const deliverable = await isDomainDeliverable(email);
-    if (!deliverable) {
-      return res.status(422).json({ error: "That doesn't look like a real email. Please use an address you actually check." });
+    if (isDisposable(email)) {
+      return res.status(422).json({ error: "Please use a real email address — we'll send your confirmation there." });
     }
 
     const supabase = getSupabase();
-    if (!supabase) return res.status(500).json({ error: 'Database not configured.' });
+    if (!supabase) {
+      console.error('[emails POST] Supabase not configured');
+      return res.status(500).json({ error: 'Database not configured.' });
+    }
 
     const { error } = await supabase.from('emails').insert({ email, points: 50 });
     if (error) {
       if (error.code === '23505') return res.status(409).json({ error: 'Email already registered.' });
-      console.error('[emails POST]', error.message);
-      return res.status(500).json({ error: 'Failed to save email. Please try again.' });
+      console.error('[emails POST supabase]', error.message, error.code);
+      return res.status(500).json({ error: `Failed to save: ${error.message}` });
     }
 
     return res.json({ success: true, points: 50 });
