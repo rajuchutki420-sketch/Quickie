@@ -10,28 +10,22 @@
     <meta name="description" content="Hyperlocal grocery delivery for Boston apartment residents. Under 10 minutes. No markups. Just $2." />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
 
-    <!-- Preconnect to speed up external resources -->
+    <!-- Preconnect -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://images.unsplash.com" />
 
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap&display=swap" rel="stylesheet" />
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" as="style" />
+    <!-- Non-blocking font load — page renders immediately, font swaps in -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" /></noscript>
 
-    <!-- Prevent white flash while JS loads -->
     <style>
-      html, body { background: #0B1020; margin: 0; padding: 0; }
-
-      /* Splash shown while #root is empty (before React kicks in) */
+      html, body { background: #0B1020; margin: 0; padding: 0; font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
       #root:empty {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 100dvh;
+        display: flex; align-items: center; justify-content: center; min-height: 100dvh;
       }
       #root:empty::after {
-        content: '⚡';
-        font-size: 52px;
+        content: '⚡'; font-size: 52px;
         animation: splash-pulse 1s ease-in-out infinite;
       }
       @keyframes splash-pulse {
