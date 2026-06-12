@@ -46,14 +46,24 @@ module.exports = async (req, res) => {
     const supabase = getSupabase();
     if (!supabase) return res.status(500).json({ error: 'Database not configured — check SUPABASE_URL and SUPABASE_ANON_KEY in Vercel env vars.' });
 
-    const { data, error } = await supabase
+    /* Try with name column first; fall back if it doesn't exist yet */
+    let data, error;
+    ({ data, error } = await supabase
       .from('emails')
       .select('id, name, email, points, created_at')
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false }));
+
+    if (error && (error.code === '42703' || error.message?.includes('name'))) {
+      /* name column missing — query without it */
+      ({ data, error } = await supabase
+        .from('emails')
+        .select('id, email, points, created_at')
+        .order('created_at', { ascending: false }));
+    }
 
     if (error) {
       console.error('[emails GET supabase]', error.message, error.code);
-      return res.status(500).json({ error: `Supabase error: ${error.message}` });
+      return res.status(500).json({ error: `Supabase error (${error.code}): ${error.message}` });
     }
     return res.json(data ?? []);
   }
