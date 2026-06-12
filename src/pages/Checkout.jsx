@@ -8,10 +8,8 @@ import OrderSummary from '../components/OrderSummary';
 const API = import.meta.env.VITE_API_URL || '';
 
 const FIELDS = [
-  { key: 'name',  label: 'Full Name',       type: 'text',  placeholder: 'John Smith',      required: true  },
-  { key: 'email', label: 'Email Address',    type: 'email', placeholder: 'you@example.com', required: true  },
-  { key: 'unit',  label: 'Unit / Apt #',     type: 'text',  placeholder: '4B',              required: true  },
-  { key: 'phone', label: 'Phone (optional)', type: 'tel',   placeholder: '(617) 555-0100',  required: false },
+  { key: 'name',  label: 'Full Name',    type: 'text',  placeholder: 'Jane Smith',      required: true },
+  { key: 'email', label: 'Email Address', type: 'email', placeholder: 'you@example.com', required: true },
 ];
 
 const DELIVERY_STATS = [
@@ -22,7 +20,7 @@ const DELIVERY_STATS = [
 
 export default function Checkout() {
   const [cart, setCart]       = useState([]);
-  const [form, setForm]       = useState({ name: '', email: '', unit: '', phone: '' });
+  const [form, setForm]       = useState({ name: '', email: '' });
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState('');
   const navigate = useNavigate();
@@ -33,7 +31,12 @@ export default function Checkout() {
       if (stored) setCart(JSON.parse(stored));
     } catch { /* ignore */ }
     const savedEmail = localStorage.getItem('quickie_email');
-    if (savedEmail) setForm((p) => ({ ...p, email: savedEmail }));
+    const savedName  = localStorage.getItem('quickie_name');
+    setForm((p) => ({
+      ...p,
+      ...(savedEmail ? { email: savedEmail } : {}),
+      ...(savedName  ? { name: savedName }   : {}),
+    }));
   }, []);
 
   useEffect(() => {
@@ -55,7 +58,8 @@ export default function Checkout() {
     try {
       if (form.email) {
         localStorage.setItem('quickie_email', form.email);
-        try { await axios.post(`${API}/api/emails`, { email: form.email }); } catch { /* ok if duplicate */ }
+        localStorage.setItem('quickie_name', form.name);
+        try { await axios.post(`${API}/api/emails`, { name: form.name, email: form.email }); } catch { /* ok if duplicate */ }
       }
       await axios.post(`${API}/api/cart/save`, { email: form.email, items: cart, total });
       localStorage.removeItem('quickie_cart');

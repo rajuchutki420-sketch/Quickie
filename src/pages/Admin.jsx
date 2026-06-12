@@ -71,9 +71,10 @@ export default function Admin() {
   /* ── Export CSV ── */
   const exportCSV = () => {
     const rows = [
-      ['#', 'Email', 'Points', 'Signed Up'],
+      ['#', 'Name', 'Email', 'Points', 'Signed Up'],
       ...emails.map((e, i) => [
         i + 1,
+        e.name || '',
         e.email,
         e.points ?? 50,
         new Date(e.created_at).toLocaleString(),
@@ -191,10 +192,9 @@ export default function Admin() {
               <thead>
                 <tr className="bg-gray-50 border-b">
                   <th className="text-left px-4 py-3 text-gray-500 font-semibold">#</th>
+                  <th className="text-left px-4 py-3 text-gray-500 font-semibold">Name</th>
                   <th className="text-left px-4 py-3 text-gray-500 font-semibold">Email</th>
-                  <th className="text-left px-4 py-3 text-gray-500 font-semibold hidden sm:table-cell">
-                    Signed up
-                  </th>
+                  <th className="text-left px-4 py-3 text-gray-500 font-semibold hidden sm:table-cell">Signed up</th>
                   <th className="text-left px-4 py-3 text-gray-500 font-semibold">Points</th>
                 </tr>
               </thead>
@@ -205,7 +205,8 @@ export default function Admin() {
                     className={`border-b last:border-0 transition ${newIds.has(e.id) ? 'bg-green-50' : 'hover:bg-gray-50'}`}
                   >
                     <td className="px-4 py-3 text-gray-300 font-mono">{i + 1}</td>
-                    <td className="px-4 py-3 font-medium text-gray-900">{e.email}</td>
+                    <td className="px-4 py-3 font-medium text-gray-900">{e.name || <span className="text-gray-300 italic">—</span>}</td>
+                    <td className="px-4 py-3 text-gray-600">{e.email}</td>
                     <td className="px-4 py-3 text-gray-400 hidden sm:table-cell">
                       {new Date(e.created_at).toLocaleString()}
                     </td>
@@ -219,7 +220,7 @@ export default function Admin() {
                 {emails.length === 0 && (
                   <tr>
                     <td
-                      colSpan={4}
+                      colSpan={5}
                       className="px-4 py-12 text-center text-gray-300"
                     >
                       No signups yet. Share your link!

@@ -53,9 +53,10 @@ const BENEFITS = [
 ];
 
 export default function Signup() {
+  const [name, setName]             = useState('');
   const [email, setEmail]           = useState('');
   const [loading, setLoading]       = useState(false);
-  const [loadingMsg, setLoadingMsg] = useState('Verifying email…');
+  const [loadingMsg, setLoadingMsg] = useState('Saving…');
   const [error, setError]           = useState('');
   const [residentCount, setResidentCount] = useState(BOOST);
   const navigate                    = useNavigate();
@@ -70,16 +71,17 @@ export default function Signup() {
     e.preventDefault();
     setError('');
     setLoading(true);
-    setLoadingMsg('Verifying email…');
+    setLoadingMsg('Saving…');
     try {
-      await axios.post(`${API}/api/emails`, { email });
+      await axios.post(`${API}/api/emails`, { name: name.trim(), email });
       setLoadingMsg("You're in!");
       localStorage.setItem('quickie_email', email);
+      localStorage.setItem('quickie_name', name.trim());
       navigate('/demo');
     } catch (err) {
       if (err.response?.status === 409) {
-        // Already signed up — still send them through
         localStorage.setItem('quickie_email', email);
+        localStorage.setItem('quickie_name', name.trim());
         navigate('/demo');
       } else if (err.response?.status === 422) {
         setError("That email doesn't look real. Please use an address you actually check.");
@@ -136,6 +138,21 @@ export default function Signup() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
+                <label htmlFor="name" className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1.5">
+                  Full Name
+                </label>
+                <input
+                  id="name"
+                  type="text"
+                  required
+                  autoFocus
+                  placeholder="Jane Smith"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full bg-white/5 border-2 border-white/10 focus:border-pink-500 focus:ring-4 focus:ring-pink-500/10 outline-none rounded-2xl px-4 py-3.5 text-white placeholder-gray-600 text-sm transition-all"
+                />
+              </div>
+              <div>
                 <label htmlFor="email" className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1.5">
                   Email Address
                 </label>
@@ -143,7 +160,6 @@ export default function Signup() {
                   id="email"
                   type="email"
                   required
-                  autoFocus
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}

@@ -48,7 +48,7 @@ module.exports = async (req, res) => {
 
     const { data, error } = await supabase
       .from('emails')
-      .select('id, email, points, created_at')
+      .select('id, name, email, points, created_at')
       .order('created_at', { ascending: false });
 
     if (error) {
@@ -62,6 +62,7 @@ module.exports = async (req, res) => {
   if (req.method === 'POST') {
     const body  = await parseBody(req);
     const email = String(body.email || '').toLowerCase().trim();
+    const name  = String(body.name  || '').trim().slice(0, 120);
 
     if (!email || !isValidSyntax(email)) {
       return res.status(400).json({ error: 'Please enter a valid email address.' });
@@ -77,7 +78,7 @@ module.exports = async (req, res) => {
       return res.status(500).json({ error: 'Database not configured.' });
     }
 
-    const { error } = await supabase.from('emails').insert({ email, points: 50 });
+    const { error } = await supabase.from('emails').insert({ name: name || null, email, points: 50 });
     if (error) {
       if (error.code === '23505') return res.status(409).json({ error: 'Email already registered.' });
       console.error('[emails POST supabase]', error.message, error.code);
