@@ -293,7 +293,6 @@ export default function Landing() {
       {/* ══════════════════════════════════════ FOOTER */}
       <footer className="border-t border-white/5 px-6 py-10">
         <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-4">
-          <img src="/logo.png" alt="Quickie" className="mix-blend-screen h-10 w-auto opacity-60" />
           <p className="text-gray-600 text-xs text-center">
             © {new Date().getFullYear()} Quickie · Boston, MA · Launching first at Dexter Park.
           </p>
