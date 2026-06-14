@@ -63,7 +63,7 @@ function GlowCTA({ label, onClick, large }) {
   );
 }
 
-function WaitlistBar({ current = 0, goal = 250 }) {
+function WaitlistBar({ current = 0, goal = 350 }) {
   const animated = useCount(current, 1800);
   const pct = Math.round((animated / goal) * 100);
   return (
