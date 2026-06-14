@@ -114,6 +114,15 @@ export default function Confirmation() {
           </p>
         </div>
 
+        {/* Email notice */}
+        <div className="flex items-center gap-3 bg-blue-500/8 border border-blue-500/20 rounded-2xl px-5 py-4 mb-8 max-w-md mx-auto">
+          <span className="text-2xl shrink-0">📬</span>
+          <p className="text-blue-300 text-sm leading-snug">
+            <span className="font-bold">Check your inbox</span> for a confirmation from us.{' '}
+            <span className="text-blue-400/70">If you don't see it, check your spam folder.</span>
+          </p>
+        </div>
+
         {/* Reward + next steps */}
         <div className="grid grid-cols-1 sm:grid-cols-5 gap-4 mb-10">
           <div className="sm:col-span-2">
