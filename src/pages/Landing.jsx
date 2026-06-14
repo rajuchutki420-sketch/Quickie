@@ -8,10 +8,9 @@ const BOOST = 3;
 /* ── data ─────────────────────────────────────────────────── */
 
 const FLOAT_CARDS = [
-  { emoji: '⚡', stat: '8 min',         sub: 'Avg delivery',          cls: 'animate-float-a' },
-  { emoji: '💰', stat: '$2 flat',       sub: 'Delivery fee',          cls: 'animate-float-b' },
-  { emoji: '🏠', stat: 'Building-only', sub: 'Your complex only',     cls: 'animate-float-c' },
-  { emoji: '🎁', stat: '50 pts',        sub: 'Launch bonus',          cls: 'animate-float-d' },
+  { emoji: '💰', stat: '$2 flat',       sub: 'Delivery fee',      cls: 'animate-float-b' },
+  { emoji: '🏠', stat: 'Building-only', sub: 'Your complex only', cls: 'animate-float-c' },
+  { emoji: '🎁', stat: '50 pts',        sub: 'Launch bonus',      cls: 'animate-float-d' },
 ];
 
 const HOW_STEPS = [
@@ -184,7 +183,7 @@ export default function Landing() {
           </p>
 
           {/* Floating stat cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 max-w-lg mx-auto my-8 sm:my-10">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 max-w-sm mx-auto my-8 sm:my-10">
             {FLOAT_CARDS.map(({ emoji, stat, sub, cls }) => (
               <div
                 key={stat}
