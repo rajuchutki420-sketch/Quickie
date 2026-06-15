@@ -106,8 +106,8 @@ export default function Admin() {
 
           {/* Card */}
           <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-8">
-            <p className="text-white font-black text-xl text-center mb-1">Quickie Admin</p>
-            <p className="text-white/40 text-xs text-center mb-7">Enter your password to continue</p>
+            <p className="text-white font-black text-xl text-center mb-1">Saab avo avo</p>
+            <p className="text-white/40 text-xs text-center mb-7">Hukum code Please</p>
 
             <form onSubmit={login} className="space-y-4">
               <input
