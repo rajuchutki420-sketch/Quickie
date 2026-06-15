@@ -1,4 +1,3 @@
-const dns        = require('dns').promises;
 const getSupabase = require('./_lib/supabase');
 
 const DISPOSABLE = new Set([
@@ -9,8 +8,8 @@ const DISPOSABLE = new Set([
   'temp-mail.org','discard.email','mailnull.com','spamgourmet.com',
   'trashmail.at','trashmail.io','spamgourmet.net','10minutemail.com',
   'tempinbox.com','mailnesia.com','spamfree24.org','jetable.fr.nf',
-  'getnada.com','discard.email','spamgourmet.org','trashmail.me',
-  'getairmail.com','filzmail.com','trbvm.com','spambox.us',
+  'getnada.com','spamgourmet.org','trashmail.me','spambox.us',
+  'filzmail.com','trbvm.com',
 ]);
 
 function isValidSyntax(email) {
@@ -22,31 +21,12 @@ function isDisposable(email) {
   return !domain || DISPOSABLE.has(domain);
 }
 
-/* Returns true if the domain has at least one MX record.
-   On timeout or DNS error we give benefit of the doubt (return true)
-   so real emails are never wrongly blocked. */
-async function domainHasMX(email) {
-  const domain = email.split('@')[1];
-  if (!domain) return false;
-  try {
-    const timeout = new Promise((resolve) => setTimeout(() => resolve(null), 3000));
-    const lookup  = dns.resolveMx(domain);
-    const result  = await Promise.race([lookup, timeout]);
-    if (result === null) return true;        // timed out → allow
-    return Array.isArray(result) && result.length > 0;
-  } catch {
-    return true;                             // DNS error → allow (benefit of doubt)
-  }
-}
-
 async function parseBody(req) {
   if (req.body && typeof req.body === 'object') return req.body;
   return new Promise((resolve) => {
     let raw = '';
     req.on('data', (chunk) => { raw += chunk; });
-    req.on('end', () => {
-      try { resolve(JSON.parse(raw)); } catch { resolve({}); }
-    });
+    req.on('end', () => { try { resolve(JSON.parse(raw)); } catch { resolve({}); } });
     req.on('error', () => resolve({}));
   });
 }
@@ -92,45 +72,37 @@ module.exports = async (req, res) => {
     const email = String(body.email || '').toLowerCase().trim();
     const name  = String(body.name  || '').trim().slice(0, 120);
 
-    /* 1. Syntax check */
+    /* Only block truly unparseable or known temp-mail — everything else goes through */
     if (!email || !isValidSyntax(email)) {
       return res.status(400).json({ error: 'Please enter a valid email address.' });
     }
-
-    /* 2. Disposable domain check */
     if (isDisposable(email)) {
-      return res.status(422).json({ error: "Please use a real email address — we'll send your confirmation there." });
+      return res.status(422).json({ error: "Please use a real email — temp-mail addresses aren't accepted." });
     }
 
-    /* 3. MX record check — domain must be able to receive email */
-    const hasMX = await domainHasMX(email);
-    if (!hasMX) {
-      return res.status(422).json({ error: "That email domain doesn't look real. Please use an address you actually check." });
-    }
+    /* Try to save — if anything fails, still let the user through */
+    try {
+      const supabase = getSupabase();
+      if (supabase) {
+        const { error } = await supabase
+          .from('emails')
+          .insert({ name: name || null, email, points: 50 });
 
-    const supabase = getSupabase();
-    if (!supabase) return res.status(500).json({ error: 'Database not configured.' });
+        if (error && error.code === '23505') {
+          /* Already registered — send them through, just don't double-count */
+          return res.status(409).json({ error: 'already_registered', points: 50 });
+        }
 
-    /* 4. Duplicate check — one set of points per email, ever */
-    const { data: existing } = await supabase
-      .from('emails')
-      .select('id, points')
-      .eq('email', email)
-      .maybeSingle();
-
-    if (existing) {
-      /* Already registered — let them through the flow but don't award points again */
-      return res.status(409).json({ error: 'already_registered', points: existing.points ?? 50 });
-    }
-
-    /* 5. Insert */
-    const { error } = await supabase.from('emails').insert({ name: name || null, email, points: 50 });
-    if (error) {
-      if (error.code === '23505') {
-        return res.status(409).json({ error: 'already_registered', points: 50 });
+        if (error) {
+          /* Log but don't block the user */
+          console.error('[emails POST insert]', error.message, error.code);
+        }
+      } else {
+        console.error('[emails POST] Supabase not configured');
       }
-      console.error('[emails POST]', error.message, error.code);
-      return res.status(500).json({ error: `Failed to save: ${error.message}` });
+    } catch (err) {
+      /* Network / unexpected error — log and let the user through */
+      console.error('[emails POST catch]', err.message);
     }
 
     return res.json({ success: true, points: 50 });
