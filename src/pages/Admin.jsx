@@ -93,34 +93,44 @@ export default function Admin() {
   /* ── Login gate ── */
   if (!authed) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-6">
-        <div className="bg-white rounded-2xl shadow-sm p-8 w-full max-w-sm">
-          <div className="flex justify-center mb-4">
-            <img src="/logo.png" alt="Quickie" className="mix-blend-screen h-16 w-auto" />
-          </div>
-          <p className="text-gray-400 text-sm mb-6 text-center">Admin dashboard</p>
-
-          <form onSubmit={login} className="space-y-4">
-            <input
-              type="password"
-              placeholder="Admin password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoFocus
-              className="w-full border-2 border-gray-200 focus:border-orange-500 outline-none rounded-xl px-4 py-3 transition"
+      <div className="min-h-screen flex items-center justify-center px-6" style={{ background: '#1a1a2e' }}>
+        <div className="w-full max-w-sm">
+          {/* Image */}
+          <div className="flex justify-center mb-6">
+            <img
+              src="/admin-bg.jpg"
+              alt="Admin"
+              className="w-48 h-48 object-cover rounded-3xl shadow-2xl"
             />
+          </div>
 
-            {error && (
-              <p className="text-red-500 text-sm">{error}</p>
-            )}
+          {/* Card */}
+          <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-8">
+            <p className="text-white font-black text-xl text-center mb-1">Quickie Admin</p>
+            <p className="text-white/40 text-xs text-center mb-7">Enter your password to continue</p>
 
-            <button
-              type="submit"
-              className="w-full bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-black py-3 rounded-xl transition-all"
-            >
-              Login
-            </button>
-          </form>
+            <form onSubmit={login} className="space-y-4">
+              <input
+                type="password"
+                placeholder="Admin password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoFocus
+                className="w-full bg-white/10 border border-white/20 focus:border-orange-400 outline-none rounded-xl px-4 py-3 text-white placeholder-white/30 transition"
+              />
+
+              {error && (
+                <p className="text-red-400 text-sm text-center">{error}</p>
+              )}
+
+              <button
+                type="submit"
+                className="w-full bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-black py-3 rounded-xl transition-all"
+              >
+                Login →
+              </button>
+            </form>
+          </div>
         </div>
       </div>
     );
