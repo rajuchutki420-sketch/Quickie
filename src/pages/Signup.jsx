@@ -22,19 +22,19 @@ function WavingLogo() {
     <button
       type="button"
       aria-label="Wave at the Quickie mascot"
-      className="relative block cursor-pointer bg-transparent border-0 p-0"
+      className="relative flex flex-col items-start gap-2 cursor-pointer bg-transparent border-0 p-0"
       onMouseEnter={handleHover}
       onClick={handleHover}
     >
       <img
-        src="/logo.png"
-        alt="Quickie mascot"
-        className={`relative h-36 w-auto transition-none drop-shadow-sm ${
+        src="/logo-icon.png"
+        alt=""
+        className={`relative h-24 w-auto transition-none drop-shadow-sm ${
           waving ? 'animate-logo-wave' : 'animate-logo-float'
         }`}
         onAnimationEnd={handleAnimEnd}
       />
-
+      <span className="font-extrabold text-gray-900 text-xl tracking-tight">Quickie</span>
     </button>
   );
 }

@@ -22,14 +22,15 @@ export default function Navbar({ cartCount = 0, hideCta = false, children }) {
       <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between gap-4">
 
         {/* Logo — idle float + bounce on cart add */}
-        <button onClick={() => navigate('/')} className="shrink-0 relative" aria-label="Home">
+        <button onClick={() => navigate('/')} className="shrink-0 relative flex items-center gap-2" aria-label="Home">
           <img
-            src="/logo.png"
-            alt="Quickie"
-            className={`h-12 w-auto transition-none ${
+            src="/logo-icon.png"
+            alt=""
+            className={`h-8 w-auto transition-none ${
               bounce ? 'animate-logo-bounce' : 'animate-logo-float'
             }`}
           />
+          <span className="font-extrabold text-gray-900 text-lg tracking-tight">Quickie</span>
         </button>
 
         {children && (

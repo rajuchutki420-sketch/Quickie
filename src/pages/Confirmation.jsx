@@ -74,9 +74,9 @@ export default function Confirmation() {
         {/* Celebrating mascot logo */}
         <div className="flex justify-center mb-6">
           <img
-            src="/logo.png"
-            alt="Quickie celebrating"
-            className="relative h-24 w-auto animate-logo-celebrate drop-shadow-sm"
+            src="/logo-icon.png"
+            alt="Quickie"
+            className="relative h-16 w-auto animate-logo-celebrate drop-shadow-sm"
           />
         </div>
 

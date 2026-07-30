@@ -79,12 +79,13 @@ function WaitlistBar({ current = 0, goal = 350 }) {
 
 function LogoHero() {
   return (
-    <div className="flex justify-center mb-8">
+    <div className="flex flex-col items-center gap-3 mb-8">
       <img
-        src="/logo.png"
-        alt="Quickie"
-        className="h-32 w-auto animate-logo-float drop-shadow-sm"
+        src="/logo-icon.png"
+        alt=""
+        className="h-20 w-auto animate-logo-float drop-shadow-sm"
       />
+      <span className="font-extrabold text-gray-900 text-2xl tracking-tight">Quickie</span>
     </div>
   );
 }
