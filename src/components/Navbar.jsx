@@ -18,18 +18,15 @@ export default function Navbar({ cartCount = 0, hideCta = false, children }) {
   }, [cartCount]);
 
   return (
-    <header className="bg-[#0B1020]/90 backdrop-blur-md border-b border-white/5 sticky top-0 z-50 shrink-0">
+    <header className="bg-white/90 backdrop-blur-md border-b border-gray-200 sticky top-0 z-50 shrink-0">
       <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between gap-4">
 
         {/* Logo — idle float + bounce on cart add */}
         <button onClick={() => navigate('/')} className="shrink-0 relative" aria-label="Home">
-          {bounce && (
-            <span className="absolute inset-0 rounded-full bg-pink-500/30 animate-glow-ring pointer-events-none" />
-          )}
           <img
             src="/logo.png"
             alt="Quickie"
-            className={`mix-blend-screen h-14 w-auto transition-none ${
+            className={`h-12 w-auto transition-none ${
               bounce ? 'animate-logo-bounce' : 'animate-logo-float'
             }`}
           />
@@ -43,7 +40,7 @@ export default function Navbar({ cartCount = 0, hideCta = false, children }) {
           {cartCount > 0 && (
             <button
               onClick={() => navigate('/cart')}
-              className="relative p-2 text-gray-400 hover:text-pink-400 transition-colors"
+              className="relative p-2 text-gray-500 hover:text-pink-600 transition-colors"
               aria-label="View cart"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -61,7 +58,7 @@ export default function Navbar({ cartCount = 0, hideCta = false, children }) {
           {!hideCta && (
             <button
               onClick={() => navigate('/signup')}
-              className="bg-pink-500 hover:bg-pink-600 text-white text-sm font-bold px-3 sm:px-5 py-2.5 rounded-xl transition active:scale-95"
+              className="bg-pink-500 hover:bg-pink-600 text-white text-sm font-bold px-3 sm:px-5 py-2.5 rounded-xl transition active:scale-95 shadow-sm"
             >
               <span className="hidden sm:inline">Get Early Access</span>
               <span className="sm:hidden">Join →</span>

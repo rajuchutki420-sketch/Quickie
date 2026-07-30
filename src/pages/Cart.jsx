@@ -14,13 +14,13 @@ function ProductThumb({ item, size = 'w-14 h-14' }) {
   const [failed, setFailed] = useState(false);
   if (item.image && !failed) {
     return (
-      <div className={`${size} bg-white rounded-2xl shrink-0 overflow-hidden border border-white/10`}>
+      <div className={`${size} bg-white rounded-2xl shrink-0 overflow-hidden border border-gray-200`}>
         <img src={item.image} alt={item.name} className="w-full h-full object-contain p-1.5" onError={() => setFailed(true)} />
       </div>
     );
   }
   return (
-    <div className={`${size} bg-gradient-to-br from-pink-500/15 to-purple-500/10 rounded-2xl flex items-center justify-center text-2xl shrink-0 border border-white/5`}>
+    <div className={`${size} bg-gradient-to-br from-pink-50 to-purple-50 rounded-2xl flex items-center justify-center text-2xl shrink-0 border border-gray-100`}>
       {item.emoji || CATEGORY_ICONS[item.category] || '🛍️'}
     </div>
   );
@@ -28,39 +28,39 @@ function ProductThumb({ item, size = 'w-14 h-14' }) {
 
 function CartItemCard({ item, onIncrement, onDecrement, onRemove }) {
   return (
-    <div className="bg-white/5 border border-white/10 rounded-3xl p-5">
+    <div className="bg-white border border-gray-200 shadow-sm rounded-3xl p-5">
       <div className="flex items-center gap-4">
         <ProductThumb item={item} />
         <div className="flex-1 min-w-0">
-          <p className="font-bold text-white text-sm leading-snug line-clamp-2">{item.name}</p>
-          <p className="text-pink-400 font-black text-base mt-0.5">${Number(item.price).toFixed(2)}</p>
+          <p className="font-bold text-gray-900 text-sm leading-snug line-clamp-2">{item.name}</p>
+          <p className="text-pink-600 font-bold text-base mt-0.5">${Number(item.price).toFixed(2)}</p>
         </div>
       </div>
 
       <div className="flex items-center justify-between mt-4">
-        <div className="flex items-center gap-1 bg-white/10 rounded-xl px-1 py-0.5">
+        <div className="flex items-center gap-1 bg-gray-100 rounded-xl px-1 py-0.5">
           <button
             onClick={() => onDecrement(item.id)}
-            className="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-pink-400 font-bold text-xl leading-none transition-colors"
+            className="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-pink-600 font-bold text-xl leading-none transition-colors"
           >
             −
           </button>
-          <span className="text-white font-black text-sm w-6 text-center">{item.qty}</span>
+          <span className="text-gray-900 font-bold text-sm w-6 text-center">{item.qty}</span>
           <button
             onClick={() => onIncrement(item.id)}
-            className="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-pink-400 font-bold text-xl leading-none transition-colors"
+            className="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-pink-600 font-bold text-xl leading-none transition-colors"
           >
             +
           </button>
         </div>
 
         <div className="flex items-center gap-4">
-          <p className="text-white font-black text-sm">
+          <p className="text-gray-900 font-bold text-sm">
             ${(Number(item.price) * item.qty).toFixed(2)}
           </p>
           <button
             onClick={() => onRemove(item.id)}
-            className="text-gray-600 hover:text-red-400 transition-colors text-lg"
+            className="text-gray-400 hover:text-red-500 transition-colors text-lg"
             aria-label="Remove item"
           >
             🗑
@@ -73,31 +73,31 @@ function CartItemCard({ item, onIncrement, onDecrement, onRemove }) {
 
 function CartItemRow({ item, onIncrement, onDecrement, onRemove }) {
   return (
-    <div className="grid grid-cols-12 gap-4 py-5 items-center border-b border-white/5 last:border-0">
+    <div className="grid grid-cols-12 gap-4 py-5 items-center border-b border-gray-100 last:border-0">
       <div className="col-span-5 flex items-center gap-3">
         <ProductThumb item={item} />
         <div>
-          <p className="font-semibold text-white text-sm leading-snug line-clamp-2">{item.name}</p>
+          <p className="font-semibold text-gray-900 text-sm leading-snug line-clamp-2">{item.name}</p>
           <button
             onClick={() => onRemove(item.id)}
-            className="text-xs text-gray-600 hover:text-red-400 transition-colors mt-1 flex items-center gap-1"
+            className="text-xs text-gray-400 hover:text-red-500 transition-colors mt-1 flex items-center gap-1"
           >
             🗑 Remove
           </button>
         </div>
       </div>
       <div className="col-span-2 text-center">
-        <p className="text-pink-400 font-bold text-sm">${Number(item.price).toFixed(2)}</p>
+        <p className="text-pink-600 font-bold text-sm">${Number(item.price).toFixed(2)}</p>
       </div>
       <div className="col-span-3 flex justify-center">
-        <div className="flex items-center gap-1 bg-white/10 rounded-xl px-1 py-0.5">
-          <button onClick={() => onDecrement(item.id)} className="w-7 h-7 flex items-center justify-center text-gray-400 hover:text-pink-400 font-bold text-lg leading-none transition-colors">−</button>
-          <span className="text-white font-black text-sm w-5 text-center">{item.qty}</span>
-          <button onClick={() => onIncrement(item.id)} className="w-7 h-7 flex items-center justify-center text-gray-400 hover:text-pink-400 font-bold text-lg leading-none transition-colors">+</button>
+        <div className="flex items-center gap-1 bg-gray-100 rounded-xl px-1 py-0.5">
+          <button onClick={() => onDecrement(item.id)} className="w-7 h-7 flex items-center justify-center text-gray-500 hover:text-pink-600 font-bold text-lg leading-none transition-colors">−</button>
+          <span className="text-gray-900 font-bold text-sm w-5 text-center">{item.qty}</span>
+          <button onClick={() => onIncrement(item.id)} className="w-7 h-7 flex items-center justify-center text-gray-500 hover:text-pink-600 font-bold text-lg leading-none transition-colors">+</button>
         </div>
       </div>
       <div className="col-span-2 text-right">
-        <p className="text-pink-400 font-black text-sm">${(Number(item.price) * item.qty).toFixed(2)}</p>
+        <p className="text-pink-600 font-bold text-sm">${(Number(item.price) * item.qty).toFixed(2)}</p>
       </div>
     </div>
   );
@@ -125,13 +125,13 @@ export default function Cart() {
   const clear = () => save([]);
 
   return (
-    <div className="min-h-screen bg-[#0B1020] text-white font-sans">
+    <div className="min-h-screen bg-white text-gray-900 font-sans">
       <Navbar cartCount={cart.reduce((s, i) => s + i.qty, 0)}>
         <ProgressStepper current={1} />
       </Navbar>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 pb-20">
-        <h1 className="text-3xl sm:text-4xl font-black text-white uppercase tracking-tighter mb-8">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight mb-8">
           Your Cart
         </h1>
 
@@ -161,8 +161,8 @@ export default function Cart() {
               </div>
 
               {/* Desktop table */}
-              <div className="hidden md:block bg-white/5 border border-white/10 rounded-3xl overflow-hidden">
-                <div className="grid grid-cols-12 gap-4 px-6 py-3.5 border-b border-white/5 text-xs font-black text-gray-500 uppercase tracking-widest">
+              <div className="hidden md:block bg-white border border-gray-200 shadow-sm rounded-3xl overflow-hidden">
+                <div className="grid grid-cols-12 gap-4 px-6 py-3.5 border-b border-gray-100 text-xs font-bold text-gray-400 uppercase tracking-widest">
                   <div className="col-span-5">Product</div>
                   <div className="col-span-2 text-center">Price</div>
                   <div className="col-span-3 text-center">Quantity</div>
@@ -184,13 +184,13 @@ export default function Cart() {
               <div className="flex items-center justify-between pt-2">
                 <button
                   onClick={() => navigate('/store')}
-                  className="border border-white/10 hover:border-white/20 text-gray-400 hover:text-white font-medium text-sm px-5 py-2.5 rounded-2xl transition"
+                  className="border border-gray-200 hover:border-gray-300 text-gray-500 hover:text-gray-900 font-medium text-sm px-5 py-2.5 rounded-2xl transition"
                 >
                   ← Keep Shopping
                 </button>
                 <button
                   onClick={clear}
-                  className="border border-red-500/20 hover:bg-red-500/10 text-red-400 hover:text-red-300 font-medium text-sm px-5 py-2.5 rounded-2xl transition"
+                  className="border border-red-200 hover:bg-red-50 text-red-500 hover:text-red-600 font-medium text-sm px-5 py-2.5 rounded-2xl transition"
                 >
                   🗑 Clear Cart
                 </button>
