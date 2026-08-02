@@ -9,11 +9,11 @@ export default function EmptyState({
 }) {
   const navigate = useNavigate();
   return (
-    <div className="rounded-3xl bg-gray-50 border border-gray-200 flex flex-col items-center justify-center py-24 px-8 text-center">
+    <div className="rounded-3xl bg-white/3 border border-white/8 flex flex-col items-center justify-center py-24 px-8 text-center">
       <div className="text-6xl mb-5 select-none">{icon}</div>
-      <h3 className="font-bold text-gray-900 text-xl mb-2">{title}</h3>
+      <h3 className="font-black text-white text-xl mb-2">{title}</h3>
       {description && (
-        <p className="text-gray-500 text-sm mb-8 max-w-xs leading-relaxed">{description}</p>
+        <p className="text-gray-400 text-sm mb-8 max-w-xs leading-relaxed">{description}</p>
       )}
       {actionPath && (
         <button

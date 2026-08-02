@@ -94,7 +94,7 @@ export default function Store() {
     : products.filter((p) => p.category === activeCategory);
 
   return (
-    <div className="min-h-screen bg-white text-gray-900 font-sans">
+    <div className="min-h-screen bg-[#0B1020] text-white font-sans">
       <Navbar cartCount={itemCount} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex gap-8">
@@ -102,7 +102,7 @@ export default function Store() {
         {/* ── Sidebar ── */}
         <aside className="w-56 shrink-0 hidden md:block">
           <div className="sticky top-24">
-            <h3 className="font-bold text-gray-400 text-xs uppercase tracking-widest mb-4 px-3">
+            <h3 className="font-black text-gray-500 text-xs uppercase tracking-widest mb-4 px-3">
               Categories
             </h3>
             <ul className="space-y-0.5">
@@ -112,14 +112,14 @@ export default function Store() {
                     onClick={() => setActiveCategory(cat)}
                     className={`sidebar-item w-full text-left px-3 py-2.5 rounded-2xl text-sm font-medium flex items-center gap-2 transition-all ${
                       activeCategory === cat
-                        ? 'bg-pink-500 text-white shadow-sm'
-                        : 'text-gray-500 hover:bg-gray-100 hover:text-pink-600'
+                        ? 'bg-pink-500 text-white shadow-lg shadow-pink-500/20'
+                        : 'text-gray-400 hover:bg-white/5 hover:text-pink-400'
                     }`}
                   >
                     {cat !== 'All' && <span>{CATEGORY_ICONS[cat] || '🛍️'}</span>}
                     <span className="flex-1">{cat}</span>
                     {cat !== 'All' && (
-                      <span className={`text-xs ${activeCategory === cat ? 'text-white/70' : 'text-gray-400'}`}>
+                      <span className={`text-xs ${activeCategory === cat ? 'text-white/60' : 'text-gray-600'}`}>
                         {products.filter((p) => p.category === cat).length}
                       </span>
                     )}
@@ -129,10 +129,10 @@ export default function Store() {
             </ul>
 
             {/* Reward promo */}
-            <div className="mt-8 bg-pink-50 border border-pink-100 rounded-3xl p-5 text-center">
+            <div className="mt-8 bg-gradient-to-br from-pink-500/20 to-purple-500/10 border border-pink-500/20 rounded-3xl p-5 text-center">
               <p className="text-gray-400 text-xs uppercase tracking-widest font-bold mb-1">Launch reward</p>
-              <p className="text-5xl font-extrabold text-gray-900 leading-none mt-2">50</p>
-              <p className="text-pink-600 font-bold text-lg">Points</p>
+              <p className="text-5xl font-black text-white leading-none mt-2">50</p>
+              <p className="text-pink-400 font-black text-lg">Points</p>
               <p className="text-gray-500 text-xs mt-1 mb-4">reserved for early signups</p>
               <button
                 onClick={() => navigate('/signup')}
@@ -155,7 +155,7 @@ export default function Store() {
                 className={`shrink-0 px-4 py-1.5 rounded-full text-xs font-bold border transition ${
                   activeCategory === cat
                     ? 'bg-pink-500 border-pink-500 text-white'
-                    : 'border-gray-200 text-gray-500 hover:border-pink-300 hover:text-pink-600'
+                    : 'border-white/10 text-gray-400 hover:border-pink-500/50 hover:text-pink-400'
                 }`}
               >
                 {cat !== 'All' && CATEGORY_ICONS[cat]} {cat}
@@ -166,20 +166,20 @@ export default function Store() {
           {/* Page title + cart button */}
           <div className="flex items-end justify-between mb-6">
             <div>
-              <p className="text-gray-400 text-xs font-bold uppercase tracking-widest mb-1">
+              <p className="text-gray-500 text-xs font-bold uppercase tracking-widest mb-1">
                 {activeCategory === 'All' ? 'Browse' : 'Category'}
               </p>
-              <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight leading-none">
-                {activeCategory === 'All' ? 'All Products' : activeCategory}
+              <h1 className="text-3xl sm:text-4xl font-black text-white uppercase tracking-tighter leading-none">
+                {activeCategory === 'All' ? 'ALL PRODUCTS' : activeCategory.toUpperCase()}
               </h1>
               {!loading && (
-                <p className="text-gray-400 text-xs mt-1">{visible.length} items</p>
+                <p className="text-gray-600 text-xs mt-1">{visible.length} items</p>
               )}
             </div>
             {itemCount > 0 && (
               <button
                 onClick={() => navigate('/cart')}
-                className="bg-pink-500 hover:bg-pink-600 text-white font-bold text-sm px-5 py-2.5 rounded-2xl transition active:scale-95 shadow-sm hidden md:block"
+                className="bg-pink-500 hover:bg-pink-600 text-white font-black text-sm px-5 py-2.5 rounded-2xl transition active:scale-95 shadow-lg shadow-pink-500/20 hidden md:block"
               >
                 View Cart ({itemCount}) →
               </button>
@@ -187,7 +187,7 @@ export default function Store() {
           </div>
 
           {error && (
-            <div className="bg-red-50 text-red-600 border border-red-200 rounded-2xl p-4 text-sm text-center mb-6">
+            <div className="bg-red-500/10 text-red-400 border border-red-500/20 rounded-2xl p-4 text-sm text-center mb-6">
               {error}
             </div>
           )}
@@ -227,10 +227,10 @@ export default function Store() {
 
       {/* Mobile sticky cart bar */}
       {itemCount > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-[0_-4px_16px_rgba(0,0,0,0.04)] px-4 py-4 lg:hidden">
+        <div className="fixed bottom-0 left-0 right-0 z-30 bg-[#0B1020]/95 backdrop-blur-md border-t border-white/5 px-4 py-4 lg:hidden">
           <button
             onClick={() => navigate('/cart')}
-            className="w-full bg-pink-500 hover:bg-pink-600 text-white font-bold py-3.5 rounded-2xl text-sm transition active:scale-95 shadow-sm"
+            className="w-full bg-pink-500 hover:bg-pink-600 text-white font-black py-3.5 rounded-2xl text-sm transition active:scale-95 shadow-lg shadow-pink-500/20"
           >
             View Cart — {itemCount} item{itemCount !== 1 ? 's' : ''} · ${(subtotal + 2).toFixed(2)}
           </button>

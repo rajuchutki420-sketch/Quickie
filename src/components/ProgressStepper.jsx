@@ -16,7 +16,7 @@ export default function ProgressStepper({ current }) {
         return (
           <div key={step.num} className="flex items-center">
             {i > 0 && (
-              <div className={`w-10 sm:w-16 h-px mx-2 transition-colors ${done ? 'bg-pink-500' : 'bg-gray-200'}`} />
+              <div className={`w-10 sm:w-16 h-px mx-2 transition-colors ${done ? 'bg-pink-500' : 'bg-white/10'}`} />
             )}
             <button
               onClick={() => done && step.path && navigate(step.path)}
@@ -25,8 +25,8 @@ export default function ProgressStepper({ current }) {
             >
               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-black border-2 transition-all ${
                 done   ? 'bg-pink-500 border-pink-500 text-white' :
-                active ? 'border-pink-500 text-pink-600 bg-transparent' :
-                         'border-gray-200 text-gray-400 bg-transparent'
+                active ? 'border-pink-500 text-pink-400 bg-transparent' :
+                         'border-white/10 text-gray-600 bg-transparent'
               }`}>
                 {done ? (
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -35,7 +35,7 @@ export default function ProgressStepper({ current }) {
                 ) : step.num}
               </div>
               <span className={`text-sm font-semibold hidden sm:block transition-colors ${
-                active ? 'text-pink-600' : done ? 'text-gray-500' : 'text-gray-400'
+                active ? 'text-pink-400' : done ? 'text-gray-400' : 'text-gray-600'
               }`}>
                 {step.label}
               </span>
