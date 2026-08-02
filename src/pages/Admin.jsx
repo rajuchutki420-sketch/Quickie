@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
+import { supabase } from '../lib/supabaseClient';
 
 const API        = import.meta.env.VITE_API_URL || '';
 const ADMIN_KEY  = import.meta.env.VITE_ADMIN_KEY;
-const POLL_MS    = 10000;
+const POLL_MS    = 30000; // fallback only — realtime pings drive the instant updates
 
 function statusLine(loading, count, lastPoll) {
   if (loading) return 'Loading…';
@@ -20,6 +21,7 @@ export default function Admin() {
   const [error, setError]         = useState('');
   const [newIds, setNewIds]       = useState(new Set());
   const [lastPoll, setLastPoll]   = useState(null);
+  const [live, setLive]           = useState(false);
   const prevIds                   = useRef(new Set());
 
   /* ── Login ── */
@@ -60,12 +62,33 @@ export default function Admin() {
       .finally(() => { if (isFirst) setLoading(false); });
   };
 
-  /* ── Poll on auth + interval ── */
+  /* ── Fallback poll on auth + interval ── */
   useEffect(() => {
     if (!authed) return;
     fetchEmails(true);
     const id = setInterval(() => fetchEmails(false), POLL_MS);
     return () => clearInterval(id);
+  }, [authed]);
+
+  /* ── Realtime: instant refetch the moment a new signup lands ──
+     Listens to a lightweight "signup_pings" table (no PII) so the
+     public anon key never gets read access to the emails table. */
+  useEffect(() => {
+    if (!authed || !supabase) return;
+
+    const channel = supabase
+      .channel('signup-pings')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'signup_pings' },
+        () => fetchEmails(false),
+      )
+      .subscribe((status) => setLive(status === 'SUBSCRIBED'));
+
+    return () => {
+      supabase.removeChannel(channel);
+      setLive(false);
+    };
   }, [authed]);
 
   /* ── Export CSV ── */
@@ -145,10 +168,20 @@ export default function Admin() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-black text-gray-900">Quickie Admin</h1>
-              <span className="flex items-center gap-1 bg-green-50 text-green-600 text-[10px] font-bold px-2 py-0.5 rounded-full border border-green-200">
-                <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse inline-block"></span>
-                <span>LIVE</span>
-              </span>
+              {live ? (
+                <span className="flex items-center gap-1 bg-green-50 text-green-600 text-[10px] font-bold px-2 py-0.5 rounded-full border border-green-200">
+                  <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse inline-block"></span>
+                  <span>LIVE</span>
+                </span>
+              ) : (
+                <span
+                  className="flex items-center gap-1 bg-gray-100 text-gray-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-gray-200"
+                  title="Realtime not connected — falling back to polling every 30s"
+                >
+                  <span className="w-1.5 h-1.5 bg-gray-400 rounded-full inline-block"></span>
+                  <span>POLLING</span>
+                </span>
+              )}
             </div>
             <p className="text-gray-400 text-sm">{statusLine(loading, emails.length, lastPoll)}</p>
           </div>
