@@ -108,9 +108,6 @@ export default function Landing() {
       {/* ══════════════════════════════════════ HERO */}
       <section className="flex flex-col items-center justify-center relative overflow-hidden px-6 pt-20 pb-24 text-center">
 
-        {/* Soft background tint */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-pink-50 rounded-full blur-[100px] pointer-events-none" />
-
         <div className="relative z-10 max-w-2xl mx-auto">
           <LogoHero />
 
