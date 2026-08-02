@@ -61,7 +61,7 @@ export default function Checkout() {
         localStorage.setItem('quickie_name', form.name);
         try { await axios.post(`${API}/api/emails`, { name: form.name, email: form.email }); } catch { /* ok if duplicate */ }
       }
-      await axios.post(`${API}/api/cart/save`, { email: form.email, items: cart, total });
+      await axios.post(`${API}/api/cart/save`, { email: form.email, name: form.name, items: cart, total });
       localStorage.removeItem('quickie_cart');
       navigate('/confirmation');
     } catch {
