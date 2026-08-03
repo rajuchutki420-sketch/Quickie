@@ -169,11 +169,11 @@ export default function Landing() {
 
           {/* Headline */}
           <h1 className="text-4xl sm:text-5xl md:text-7xl font-black uppercase tracking-tighter leading-[0.85] mb-6">
-            Groceries delivered<br />
+            Hii ladooo<br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-purple-400">
-              before you find
+              I am sorry 
             </span><br />
-            your keys.
+            Jaan.
           </h1>
 
           {/* Subheadline */}
