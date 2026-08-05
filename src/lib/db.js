@@ -17,6 +17,18 @@ db.exec(`
     points      INTEGER NOT NULL DEFAULT 50,
     signed_up_at TEXT   NOT NULL DEFAULT (datetime('now'))
   );
+
+  CREATE TABLE IF NOT EXISTS cart_sessions (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    email       TEXT,
+    name        TEXT,
+    items       TEXT    NOT NULL,
+    subtotal    REAL    NOT NULL DEFAULT 0,
+    delivery    REAL    NOT NULL DEFAULT 0,
+    tax         REAL    NOT NULL DEFAULT 0,
+    total       REAL    NOT NULL DEFAULT 0,
+    created_at  TEXT    NOT NULL DEFAULT (datetime('now'))
+  );
 `);
 
 module.exports = db;

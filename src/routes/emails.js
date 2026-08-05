@@ -1,6 +1,5 @@
 const express  = require('express');
 const dns      = require('dns').promises;
-const supabase = require('../lib/supabase');
 const db       = require('../lib/db');
 
 const router = express.Router();
@@ -12,8 +11,9 @@ const insertEmail = db.prepare(
 );
 const findEmail   = db.prepare(`SELECT id FROM emails WHERE email = ?`);
 const allEmails   = db.prepare(
-  `SELECT id, email, points, signed_up_at FROM emails ORDER BY id DESC`
+  `SELECT id, email, points, signed_up_at AS created_at FROM emails ORDER BY id DESC`
 );
+const countEmails = db.prepare(`SELECT COUNT(*) as n FROM emails`);
 
 /* ── validators ──────────────────────────────────────────── */
 
@@ -68,18 +68,6 @@ router.post('/', async (req, res) => {
     });
   }
 
-  /* ── Supabase (when configured) ── */
-  if (supabase) {
-    const { error } = await supabase.from('emails').insert({ email });
-    if (error) {
-      if (error.code === '23505') return res.status(409).json({ error: 'Email already registered.' });
-      console.error('[emails POST]', error.message);
-      return res.status(500).json({ error: 'Failed to save email. Please try again.' });
-    }
-    return res.json({ success: true, points: 50 });
-  }
-
-  /* ── Local SQLite ── */
   try {
     insertEmail.run(email);
     const total = db.prepare('SELECT COUNT(*) as n FROM emails').get().n;
@@ -94,23 +82,17 @@ router.post('/', async (req, res) => {
   }
 });
 
+/* ── GET /api/emails/count (public) ───────────────────────── */
+
+router.get('/count', (req, res) => {
+  res.json({ count: countEmails.get().n });
+});
+
 /* ── GET /api/emails (admin) ──────────────────────────────── */
 
 router.get('/', async (req, res) => {
   if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) {
     return res.status(401).json({ error: 'Unauthorized.' });
-  }
-
-  if (supabase) {
-    const { data, error } = await supabase
-      .from('emails')
-      .select('id, email, points, created_at')
-      .order('created_at', { ascending: false });
-    if (error) {
-      console.error('[emails GET]', error.message);
-      return res.status(500).json({ error: 'Failed to fetch emails.' });
-    }
-    return res.json(data);
   }
 
   return res.json(allEmails.all());
