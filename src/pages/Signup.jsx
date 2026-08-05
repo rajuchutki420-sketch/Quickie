@@ -62,7 +62,7 @@ export default function Signup() {
   const navigate                    = useNavigate();
 
   useEffect(() => {
-    axios.get(`${API}/api/count`)
+    axios.get(`${API}/api/emails/count`)
       .then((res) => setResidentCount((res.data.count || 0) + BOOST))
       .catch(() => {});
   }, []);

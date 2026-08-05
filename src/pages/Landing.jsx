@@ -115,7 +115,7 @@ export default function Landing() {
   const [signupCount, setSignupCount] = useState(0);
 
   useEffect(() => {
-    axios.get(`${API}/api/count`)
+    axios.get(`${API}/api/emails/count`)
       .then((res) => setSignupCount((res.data.count || 0) + BOOST))
       .catch(() => setSignupCount(BOOST));
   }, []);
