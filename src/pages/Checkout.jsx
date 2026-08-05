@@ -4,6 +4,7 @@ import axios from 'axios';
 import Navbar from '../components/Navbar';
 import ProgressStepper from '../components/ProgressStepper';
 import OrderSummary from '../components/OrderSummary';
+import { getCartTotals } from '../lib/pricing';
 
 const API = import.meta.env.VITE_API_URL || '';
 
@@ -49,7 +50,7 @@ export default function Checkout() {
   }, [cart, loading, navigate]);
 
   const field = (key) => (e) => setForm((p) => ({ ...p, [key]: e.target.value }));
-  const total = cart.reduce((s, i) => s + Number(i.price) * i.qty, 0) + 2;
+  const { subtotal, delivery, tax, total } = getCartTotals(cart);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -61,7 +62,7 @@ export default function Checkout() {
         localStorage.setItem('quickie_name', form.name);
         try { await axios.post(`${API}/api/emails`, { name: form.name, email: form.email }); } catch { /* ok if duplicate */ }
       }
-      await axios.post(`${API}/api/cart/save`, { email: form.email, name: form.name, items: cart, total });
+      await axios.post(`${API}/api/cart/save`, { email: form.email, name: form.name, items: cart, subtotal, delivery, tax, total });
       localStorage.removeItem('quickie_cart');
       navigate('/confirmation');
     } catch {

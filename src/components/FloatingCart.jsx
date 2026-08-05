@@ -1,10 +1,10 @@
 import { useNavigate } from 'react-router-dom';
+import { getCartTotals } from '../lib/pricing';
 
 export default function FloatingCart({ items }) {
   const navigate  = useNavigate();
   const count     = items.reduce((s, i) => s + i.qty, 0);
-  const subtotal  = items.reduce((s, i) => s + Number(i.price) * i.qty, 0);
-  const total     = subtotal + 2;
+  const { total } = getCartTotals(items);
 
   if (count === 0) return null;
 

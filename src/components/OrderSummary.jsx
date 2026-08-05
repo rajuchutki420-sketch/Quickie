@@ -1,12 +1,12 @@
+import { getCartTotals, MA_TAX_RATE } from '../lib/pricing';
+
 const CATEGORY_ICONS = {
   Bakery: '🍞', Dairy: '🥛', Drinks: '🥤',
   Snacks: '🍫', Essentials: '🛒', Meat: '🥩', Produce: '🥦',
 };
 
 export default function OrderSummary({ items, showItems = false, showReward = true, ctaLabel, onCta }) {
-  const subtotal  = items.reduce((s, i) => s + Number(i.price) * i.qty, 0);
-  const delivery  = items.length > 0 ? 2 : 0;
-  const total     = subtotal + delivery;
+  const { subtotal, delivery, tax, total } = getCartTotals(items);
   const itemCount = items.reduce((s, i) => s + i.qty, 0);
 
   return (
@@ -47,6 +47,10 @@ export default function OrderSummary({ items, showItems = false, showReward = tr
         <div className="flex justify-between text-sm text-gray-400">
           <span>Delivery fee</span>
           <span className="font-semibold text-green-400">${delivery.toFixed(2)}</span>
+        </div>
+        <div className="flex justify-between text-sm text-gray-400">
+          <span>Tax (MA {(MA_TAX_RATE * 100).toFixed(2)}%)</span>
+          <span className="font-semibold text-white">${tax.toFixed(2)}</span>
         </div>
         <div className="border-t border-white/10 pt-3 flex justify-between font-black text-white">
           <span>Total</span>
