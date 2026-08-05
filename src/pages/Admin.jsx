@@ -15,7 +15,7 @@ function statusLine(loading, count, noun, lastPoll) {
 export default function Admin() {
   const [password, setPassword]   = useState('');
   const [authed, setAuthed]       = useState(false);
-  const [tab, setTab]             = useState('signups'); // 'signups' | 'checkouts'
+  const [tab, setTab]             = useState('signups'); // 'signups' | 'checkouts' | 'rawdb'
 
   const [emails, setEmails]       = useState([]);
   const [carts, setCarts]         = useState([]);
@@ -24,6 +24,15 @@ export default function Admin() {
   const [newIds, setNewIds]       = useState(new Set());
   const [lastPoll, setLastPoll]   = useState(null);
   const prevIds                   = useRef(new Set());
+
+  /* ── Raw DB tab state ── */
+  const [dbTables, setDbTables]     = useState([]);
+  const [dbTable, setDbTable]       = useState('');
+  const [dbColumns, setDbColumns]   = useState([]);
+  const [dbRows, setDbRows]         = useState([]);
+  const [dbLoading, setDbLoading]   = useState(false);
+  const [dbError, setDbError]       = useState('');
+  const [dbLoadedAt, setDbLoadedAt] = useState(null);
 
   /* ── Login ── */
   const login = (e) => {
@@ -76,6 +85,43 @@ export default function Admin() {
     const id = setInterval(() => fetchData(false), POLL_MS);
     return () => clearInterval(id);
   }, [authed]);
+
+  /* ── Raw DB: load table list, then rows for the selected table ── */
+  const loadDbTables = () => {
+    axios
+      .get(`${API}/api/db/tables`, { headers: { 'x-admin-key': ADMIN_KEY } })
+      .then((res) => {
+        const tables = Array.isArray(res.data) ? res.data : [];
+        setDbTables(tables);
+        setDbTable((current) => current || tables[0] || '');
+      })
+      .catch(() => setDbError('Failed to load table list.'));
+  };
+
+  const loadDbTable = (name) => {
+    if (!name) return;
+    setDbLoading(true);
+    setDbError('');
+    axios
+      .get(`${API}/api/db/tables/${encodeURIComponent(name)}`, { headers: { 'x-admin-key': ADMIN_KEY } })
+      .then((res) => {
+        setDbColumns(res.data.columns || []);
+        setDbRows(res.data.rows || []);
+        setDbLoadedAt(new Date());
+      })
+      .catch((err) => {
+        setDbError(err.response?.data?.error || 'Failed to load table.');
+      })
+      .finally(() => setDbLoading(false));
+  };
+
+  useEffect(() => {
+    if (authed && tab === 'rawdb' && dbTables.length === 0) loadDbTables();
+  }, [authed, tab]);
+
+  useEffect(() => {
+    if (dbTable) loadDbTable(dbTable);
+  }, [dbTable]);
 
   /* ── Export CSV ── */
   const exportSignupsCSV = () => {
@@ -182,20 +228,22 @@ export default function Admin() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => fetchData(false)}
+              onClick={() => (tab === 'rawdb' ? loadDbTable(dbTable) : fetchData(false))}
               className="text-gray-400 hover:text-gray-700 text-sm px-3 py-2 rounded-xl border border-gray-200 hover:border-gray-300 transition"
               title="Refresh now"
             >
               ↻
             </button>
-            <button
-              type="button"
-              onClick={tab === 'signups' ? exportSignupsCSV : exportCheckoutsCSV}
-              disabled={(tab === 'signups' ? emails : carts).length === 0}
-              className="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white font-bold text-sm px-4 py-2 rounded-xl transition"
-            >
-              Export CSV ↓
-            </button>
+            {tab !== 'rawdb' && (
+              <button
+                type="button"
+                onClick={tab === 'signups' ? exportSignupsCSV : exportCheckoutsCSV}
+                disabled={(tab === 'signups' ? emails : carts).length === 0}
+                className="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white font-bold text-sm px-4 py-2 rounded-xl transition"
+              >
+                Export CSV ↓
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -205,6 +253,7 @@ export default function Admin() {
         {[
           { key: 'signups',   label: `Signups (${emails.length})` },
           { key: 'checkouts', label: `Checkouts (${carts.length})` },
+          { key: 'rawdb',     label: 'Raw DB' },
         ].map(({ key, label }) => (
           <button
             key={key}
@@ -221,29 +270,31 @@ export default function Admin() {
 
       <div className="max-w-4xl mx-auto px-6 py-6">
         {/* Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-6">
-          {tab === 'signups' ? (
-            [
-              { label: 'Total signups',    value: emails.length },
-              { label: 'Points committed', value: `${emails.length * 50}` },
-              { label: 'Launch ready',     value: emails.length >= 50 ? '✅ Yes' : `${emails.length}/50` },
-            ]
-          ) : (
-            [
-              { label: 'Total checkouts', value: carts.length },
-              { label: 'Revenue reserved', value: `$${carts.reduce((s, c) => s + c.total, 0).toFixed(2)}` },
-              { label: 'Tax collected',    value: `$${carts.reduce((s, c) => s + c.tax, 0).toFixed(2)}` },
-            ]
-          ).map(({ label, value }) => (
-            <div key={label} className="bg-white rounded-2xl p-4 shadow-sm">
-              <p className="text-gray-400 text-xs uppercase tracking-wide mb-1">{label}</p>
-              <p className="text-2xl font-black text-gray-900">{value}</p>
-            </div>
-          ))}
-        </div>
+        {tab !== 'rawdb' && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-6">
+            {(tab === 'signups' ? (
+              [
+                { label: 'Total signups',    value: emails.length },
+                { label: 'Points committed', value: `${emails.length * 50}` },
+                { label: 'Launch ready',     value: emails.length >= 50 ? '✅ Yes' : `${emails.length}/50` },
+              ]
+            ) : (
+              [
+                { label: 'Total checkouts', value: carts.length },
+                { label: 'Revenue reserved', value: `$${carts.reduce((s, c) => s + c.total, 0).toFixed(2)}` },
+                { label: 'Tax collected',    value: `$${carts.reduce((s, c) => s + c.tax, 0).toFixed(2)}` },
+              ]
+            )).map(({ label, value }) => (
+              <div key={label} className="bg-white rounded-2xl p-4 shadow-sm">
+                <p className="text-gray-400 text-xs uppercase tracking-wide mb-1">{label}</p>
+                <p className="text-2xl font-black text-gray-900">{value}</p>
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Error */}
-        {error && (
+        {error && tab !== 'rawdb' && (
           <div className="bg-red-50 text-red-600 rounded-xl p-4 text-sm mb-6">
             {error}
           </div>
@@ -339,6 +390,71 @@ export default function Admin() {
             </table>
           </div>
         ))}
+
+        {/* Raw DB tab */}
+        {tab === 'rawdb' && (
+          <div>
+            <div className="flex items-center justify-between mb-4 gap-3 flex-wrap">
+              <div className="flex items-center gap-2">
+                <select
+                  value={dbTable}
+                  onChange={(e) => setDbTable(e.target.value)}
+                  className="bg-white border border-gray-200 rounded-xl px-3 py-2 text-sm font-semibold text-gray-700"
+                >
+                  {dbTables.length === 0 && <option value="">Loading tables…</option>}
+                  {dbTables.map((t) => (
+                    <option key={t} value={t}>{t}</option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => loadDbTable(dbTable)}
+                  className="text-gray-400 hover:text-gray-700 text-sm px-3 py-2 rounded-xl border border-gray-200 hover:border-gray-300 transition"
+                  title="Load / refresh this table from quickie.db"
+                >
+                  ↻ Load
+                </button>
+              </div>
+              <p className="text-gray-400 text-xs">
+                {dbLoading ? 'Loading…' : `${dbRows.length} row${dbRows.length === 1 ? '' : 's'}${dbLoadedAt ? ' · loaded ' + dbLoadedAt.toLocaleTimeString() : ''}`}
+              </p>
+            </div>
+
+            {dbError && (
+              <div className="bg-red-50 text-red-600 rounded-xl p-4 text-sm mb-4">{dbError}</div>
+            )}
+
+            <div className="bg-white rounded-2xl shadow-sm overflow-hidden overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="bg-gray-50 border-b">
+                    {dbColumns.map((col) => (
+                      <th key={col} className="text-left px-4 py-3 text-gray-500 font-semibold whitespace-nowrap">{col}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {dbRows.map((row, i) => (
+                    <tr key={i} className="border-b last:border-0 hover:bg-gray-50 transition">
+                      {dbColumns.map((col) => (
+                        <td key={col} className="px-4 py-3 text-gray-600 whitespace-nowrap">
+                          {row[col] === null || row[col] === undefined ? <span className="text-gray-300 italic">null</span> : String(row[col])}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                  {!dbLoading && dbRows.length === 0 && (
+                    <tr>
+                      <td colSpan={dbColumns.length || 1} className="px-4 py-12 text-center text-gray-300">
+                        No rows in this table.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
