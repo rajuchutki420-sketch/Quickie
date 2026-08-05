@@ -11,7 +11,7 @@ const insertEmail = db.prepare(
 );
 const findEmail   = db.prepare(`SELECT id FROM emails WHERE email = ?`);
 const allEmails   = db.prepare(
-  `SELECT id, email, points, signed_up_at AS created_at FROM emails ORDER BY id DESC`
+  `SELECT id, email, points, name, signed_up_at AS created_at FROM emails ORDER BY id DESC`
 );
 const countEmails = db.prepare(`SELECT COUNT(*) as n FROM emails`);
 

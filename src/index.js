@@ -5,6 +5,7 @@ const cors     = require('cors');
 const emailRoutes     = require('./routes/emails');
 const inventoryRoutes = require('./routes/inventory');
 const cartRoutes      = require('./routes/cart');
+const dbRoutes        = require('./routes/db');
 
 const app = express();
 
@@ -20,6 +21,7 @@ app.get('/', (req, res) => {
 app.use('/api/emails',    emailRoutes);
 app.use('/api/inventory', inventoryRoutes);
 app.use('/api/cart',      cartRoutes);
+app.use('/api/db',        dbRoutes);
 
 /* ── 404 ── */
 app.use((req, res) => {

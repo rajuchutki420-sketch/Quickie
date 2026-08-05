@@ -15,7 +15,8 @@ db.exec(`
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     email       TEXT    NOT NULL UNIQUE,
     points      INTEGER NOT NULL DEFAULT 50,
-    signed_up_at TEXT   NOT NULL DEFAULT (datetime('now'))
+    signed_up_at TEXT   NOT NULL DEFAULT (datetime('now')),
+    name        TEXT
   );
 
   CREATE TABLE IF NOT EXISTS cart_sessions (
@@ -30,5 +31,10 @@ db.exec(`
     created_at  TEXT    NOT NULL DEFAULT (datetime('now'))
   );
 `);
+
+const emailColumns = db.pragma('table_info(emails)').map((c) => c.name);
+if (!emailColumns.includes('name')) {
+  db.exec('ALTER TABLE emails ADD COLUMN name TEXT');
+}
 
 module.exports = db;
