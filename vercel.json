@@ -1,8 +1,5 @@
 {
   "rewrites": [
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
-  ],
-  "crons": [
-    { "path": "/api/backup", "schedule": "0 13 * * *" }
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
