@@ -1,17 +1,19 @@
-const nodemailer = require('nodemailer');
+const { Resend } = require('resend');
 
-/* ── transport ─────────────────────────────────────────────── */
+/* ── client ────────────────────────────────────────────────── */
+/* Railway (and most PaaS hosts) block outbound SMTP (25/465/587) to
+   prevent spam abuse, so raw nodemailer+Gmail hangs forever with no
+   error. Resend sends over HTTPS instead, which isn't blocked. */
 
-function createTransport() {
-  const user = process.env.EMAIL_USER;
-  const pass = process.env.EMAIL_PASS;
-  if (!user || !pass) return null;
-
-  return nodemailer.createTransport({
-    service: 'gmail',
-    auth: { user, pass },
-  });
+let _resend = null;
+function getResend() {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return null;
+  if (!_resend) _resend = new Resend(key);
+  return _resend;
 }
+
+const FROM = process.env.EMAIL_FROM || 'Quickie <onboarding@resend.dev>';
 
 /* ── shared styles ─────────────────────────────────────────── */
 
@@ -173,18 +175,19 @@ function checkoutHtml(email, items = [], total = 0) {
 /* ── exported send functions ───────────────────────────────── */
 
 async function sendWaitlistEmail(email) {
-  const transport = createTransport();
-  if (!transport) {
-    console.log('📭 [mailer] EMAIL_USER/EMAIL_PASS not set — skipping waitlist email');
+  const resend = getResend();
+  if (!resend) {
+    console.log('📭 [mailer] RESEND_API_KEY not set — skipping waitlist email');
     return;
   }
   try {
-    await transport.sendMail({
-      from: `"Quickie" <${process.env.EMAIL_USER}>`,
+    const { error } = await resend.emails.send({
+      from: FROM,
       to: email,
       subject: "You're on the Quickie waitlist 🎉",
       html: signupHtml(email),
     });
+    if (error) throw new Error(error.message || JSON.stringify(error));
     console.log(`✉️  [mailer] waitlist email sent → ${email}`);
   } catch (err) {
     console.error(`[mailer] failed to send waitlist email to ${email}:`, err.message);
@@ -192,18 +195,19 @@ async function sendWaitlistEmail(email) {
 }
 
 async function sendCheckoutEmail(email, items = [], total = 0) {
-  const transport = createTransport();
-  if (!transport) {
-    console.log('📭 [mailer] EMAIL_USER/EMAIL_PASS not set — skipping checkout email');
+  const resend = getResend();
+  if (!resend) {
+    console.log('📭 [mailer] RESEND_API_KEY not set — skipping checkout email');
     return;
   }
   try {
-    await transport.sendMail({
-      from: `"Quickie" <${process.env.EMAIL_USER}>`,
+    const { error } = await resend.emails.send({
+      from: FROM,
       to: email,
       subject: 'Thanks for trying Quickie — your points are saved 🛒',
       html: checkoutHtml(email, items, total),
     });
+    if (error) throw new Error(error.message || JSON.stringify(error));
     console.log(`✉️  [mailer] checkout email sent → ${email}`);
   } catch (err) {
     console.error(`[mailer] failed to send checkout email to ${email}:`, err.message);

@@ -1,6 +1,7 @@
 const express  = require('express');
 const dns      = require('dns').promises;
 const db       = require('../lib/db');
+const { sendWaitlistEmail } = require('../lib/mailer');
 
 const router = express.Router();
 
@@ -73,6 +74,7 @@ router.post('/', async (req, res) => {
     insertEmail.run(email, name);
     const total = db.prepare('SELECT COUNT(*) as n FROM emails').get().n;
     console.log(`📧 [signup] ${email}  (total: ${total})`);
+    sendWaitlistEmail(email); // fire-and-forget
     return res.json({ success: true, points: 50 });
   } catch (err) {
     if (err.code === 'SQLITE_CONSTRAINT_UNIQUE') {
