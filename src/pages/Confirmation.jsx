@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import ProgressStepper from '../components/ProgressStepper';
 import RewardCard from '../components/RewardCard';
+import { MA_TAX_RATE } from '../lib/pricing';
 
 const COLORS = ['#EC4899', '#9333EA', '#F59E0B', '#10B981', '#3B82F6', '#F97316', '#EF4444', '#8B5CF6'];
 
@@ -61,6 +62,14 @@ const NEXT_STEPS = [
 
 export default function Confirmation() {
   const navigate = useNavigate();
+  const [order, setOrder] = useState(null);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('quickie_last_order');
+      if (stored) setOrder(JSON.parse(stored));
+    } catch { /* ignore */ }
+  }, []);
 
   return (
     <div className="min-h-screen bg-[#0B1020] text-white font-sans">
@@ -122,6 +131,31 @@ export default function Confirmation() {
             <span className="text-blue-400/70">If you don't see it, check your spam folder.</span>
           </p>
         </div>
+
+        {/* Order breakdown */}
+        {order && (
+          <div className="bg-white/5 border border-white/10 rounded-3xl p-6 mb-8 max-w-md mx-auto">
+            <p className="text-gray-500 text-xs font-black uppercase tracking-widest mb-4">Your order</p>
+            <div className="space-y-2.5">
+              <div className="flex justify-between text-sm text-gray-400">
+                <span>Subtotal</span>
+                <span className="font-semibold text-white">${order.subtotal.toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between text-sm text-gray-400">
+                <span>Delivery fee</span>
+                <span className="font-semibold text-green-400">${order.delivery.toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between text-sm text-gray-400">
+                <span>Tax (MA {(MA_TAX_RATE * 100).toFixed(2)}%)</span>
+                <span className="font-semibold text-white">${order.tax.toFixed(2)}</span>
+              </div>
+              <div className="border-t border-white/10 pt-2.5 flex justify-between font-black text-white">
+                <span>Total</span>
+                <span className="text-pink-400 text-lg">${order.total.toFixed(2)}</span>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Reward + next steps */}
         <div className="grid grid-cols-1 sm:grid-cols-5 gap-4 mb-10">

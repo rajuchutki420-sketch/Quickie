@@ -56,6 +56,7 @@ export default function Checkout() {
     e.preventDefault();
     setLoading(true);
     setError('');
+    localStorage.setItem('quickie_last_order', JSON.stringify({ items: cart, subtotal, delivery, tax, total }));
     try {
       if (form.email) {
         localStorage.setItem('quickie_email', form.email);
