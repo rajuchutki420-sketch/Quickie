@@ -1,6 +1,6 @@
 node_modules
 .env
 .DS_Store
-src/data/quickie.db
-src/data/quickie.db-shm
-src/data/quickie.db-wal
+data/quickie.db
+data/quickie.db-shm
+data/quickie.db-wal
