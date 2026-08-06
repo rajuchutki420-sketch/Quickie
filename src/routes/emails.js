@@ -7,7 +7,7 @@ const router = express.Router();
 /* ── prepared statements ──────────────────────────────────── */
 
 const insertEmail = db.prepare(
-  `INSERT INTO emails (email, points) VALUES (?, 50)`
+  `INSERT INTO emails (email, name, points) VALUES (?, ?, 50)`
 );
 const findEmail   = db.prepare(`SELECT id FROM emails WHERE email = ?`);
 const allEmails   = db.prepare(
@@ -56,6 +56,7 @@ async function isDomainDeliverable(email) {
 
 router.post('/', async (req, res) => {
   const email = String(req.body.email || '').toLowerCase().trim();
+  const name  = String(req.body.name || '').trim().slice(0, 120) || null;
 
   if (!email || !isValidSyntax(email)) {
     return res.status(400).json({ error: 'Please enter a valid email address.' });
@@ -69,7 +70,7 @@ router.post('/', async (req, res) => {
   }
 
   try {
-    insertEmail.run(email);
+    insertEmail.run(email, name);
     const total = db.prepare('SELECT COUNT(*) as n FROM emails').get().n;
     console.log(`📧 [signup] ${email}  (total: ${total})`);
     return res.json({ success: true, points: 50 });
