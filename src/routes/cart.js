@@ -24,7 +24,11 @@ router.post('/save', async (req, res) => {
 
   try {
     insertCart.run(cleanEmail, name, JSON.stringify(items), subtotal, delivery, tax, total);
-    console.log(`🛒 [cart] ${cleanEmail || 'anonymous'} · ${items.length} items · $${Number(total).toFixed(2)}`);
+    const itemList = items.map((i) => `${i.qty}x ${i.name} ($${Number(i.price).toFixed(2)})`).join(', ');
+    console.log(
+      `🛒 [cart] ${name || 'anonymous'} <${cleanEmail || 'no email'}> ordered: ${itemList} ` +
+      `— subtotal $${Number(subtotal).toFixed(2)}, tax $${Number(tax).toFixed(2)}, delivery $${Number(delivery).toFixed(2)}, total $${Number(total).toFixed(2)}`
+    );
   } catch (err) {
     console.error('[cart POST sqlite]', err.message);
     return res.status(500).json({ error: 'Failed to save cart.' });
