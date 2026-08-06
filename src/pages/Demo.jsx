@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { getCartTotals, MA_TAX_RATE } from '../lib/pricing';
 
 const API = import.meta.env.VITE_API_URL || '';
 
@@ -40,7 +41,7 @@ export default function Demo() {
     : allItems.filter((p) => p.category === activeTab);
 
   const cartCount = cart.reduce((s, i) => s + i.qty, 0);
-  const subtotal  = cart.reduce((s, i) => s + Number(i.price) * i.qty, 0);
+  const { subtotal, delivery, tax, total } = getCartTotals(cart);
 
   const handleTapItem = (item, e) => {
     const rect   = e.currentTarget.getBoundingClientRect();
@@ -273,17 +274,17 @@ export default function Demo() {
             <span>Subtotal</span><span>${subtotal.toFixed(2)}</span>
           </div>
           <div className="flex justify-between text-sm text-gray-400">
-            <span>Tax</span><span>$0.00</span>
+            <span>Tax (MA {(MA_TAX_RATE * 100).toFixed(2)}%)</span><span>${tax.toFixed(2)}</span>
           </div>
           <div className="flex justify-between text-sm">
             <div className="flex items-center gap-1.5 text-gray-400">
               <span>Delivery</span>
               <span className="text-[10px] bg-pink-500/20 text-pink-400 px-1.5 py-0.5 rounded-md font-black">FLAT</span>
             </div>
-            <span className="text-green-400 font-bold">$2.00</span>
+            <span className="text-green-400 font-bold">${delivery.toFixed(2)}</span>
           </div>
           <div className="pt-3 border-t border-white/8 flex justify-between font-black text-white text-base">
-            <span>Total</span><span>${(subtotal + 2).toFixed(2)}</span>
+            <span>Total</span><span>${total.toFixed(2)}</span>
           </div>
         </div>
 
@@ -298,7 +299,9 @@ export default function Demo() {
         <button
           onClick={() => {
             const email = localStorage.getItem('quickie_email') || '';
-            axios.post(`${API}/api/cart/save`, { email, items: cart, total: subtotal + 2 }).catch(() => {});
+            const name  = localStorage.getItem('quickie_name')  || '';
+            localStorage.setItem('quickie_last_order', JSON.stringify({ items: cart, subtotal, delivery, tax, total }));
+            axios.post(`${API}/api/cart/save`, { email, name, items: cart, subtotal, delivery, tax, total }).catch(() => {});
             setStep(3);
           }}
           className="animate-glow w-full bg-pink-500 hover:bg-pink-600 text-white font-black py-4 rounded-2xl text-base transition active:scale-95"
